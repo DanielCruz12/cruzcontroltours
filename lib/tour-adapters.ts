@@ -1,4 +1,5 @@
 import type { ApiTour } from "@/lib/api/tours";
+import { resolveImageUrl } from "@/lib/cloudfront";
 import type { Tour } from "@/lib/tours";
 
 const GENERIC_DESTINATION = "El Salvador";
@@ -25,7 +26,7 @@ export function toCardTour(apiTour: ApiTour, popular = false): Tour {
       apiTour.durationDays === 1 ? "1 día" : `${apiTour.durationDays} días`,
     price: Number.isFinite(price) ? price : 0,
     category: "Aventura",
-    image: "",
+    image: resolveImageUrl(apiTour.images?.[0] ?? ""),
     imageAlt: apiTour.title,
     popular,
   };

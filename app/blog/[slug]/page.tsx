@@ -19,6 +19,7 @@ import {
   sanitizePostHtml,
   type BlogPost,
 } from "@/lib/blog";
+import { resolveImageUrl } from "@/lib/cloudfront";
 import { getTourBySlug } from "@/lib/tours";
 
 const WHATSAPP_NUMBER = "50360503161";
@@ -85,7 +86,9 @@ export default async function BlogDetailPage({
     ? resolved.post.category
     : (resolved.post.category ?? "Blog");
   const excerpt = isLocal ? resolved.post.excerpt : resolved.post.excerpt;
-  const image = isLocal ? resolved.post.image : resolved.post.coverImage;
+  const image = isLocal
+    ? resolved.post.image
+    : resolveImageUrl(resolved.post.coverImage);
   const imageAlt = isLocal
     ? resolved.post.imageAlt
     : `Portada del artículo: ${title}`;

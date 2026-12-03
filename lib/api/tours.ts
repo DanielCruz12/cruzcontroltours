@@ -14,6 +14,7 @@ export type ApiTour = {
   price: string;
   durationDays: number;
   active: boolean;
+  images: string[];
   createdAt: string;
 };
 
