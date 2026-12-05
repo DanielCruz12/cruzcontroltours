@@ -84,9 +84,9 @@ export default function TeamSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-col items-center rounded-[32px] bg-[#F3F3F3] px-6 py-12 text-center sm:p-16">
-          <p className="pill-negro">What our clients say</p>
+          <p className="pill-negro">Lo que dicen nuestros clientes</p>
           <h2 id="testimonios-titulo" className="sr-only">
-            What our clients say
+            Lo que dicen nuestros clientes
           </h2>
 
           {/* Miembros apilados: el más largo define la altura (sin saltos)

@@ -4,13 +4,15 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
-  ChevronDownIcon,
+  ArrowRightIcon,
   HeartIcon,
   ImageIcon,
   SearchIcon,
   SendIcon,
   SparklesIcon,
 } from "./icons";
+import { openQuote } from "@/lib/store/quoteSlice";
+import { useAppDispatch } from "@/lib/store/hooks";
 
 // ── Escenas de video del hero ────────────────────────────────────────
 // Los archivos van en /public/videos/ (actualmente: 1.mp4, 2.mp4 y 3.mp4).
@@ -114,6 +116,7 @@ export default function Hero() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([null, null]);
 
   // ── Estado del contenido ───────────────────────────────────────────
+  const dispatch = useAppDispatch();
   const [mounted, setMounted] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [exampleIndex, setExampleIndex] = useState(0);
@@ -399,14 +402,15 @@ export default function Hero() {
                   {PLACEHOLDER_EXAMPLES[exampleIndex]}
                 </span>
               )}
-              <a
-                href="#tours"
+              <button
+                type="button"
+                onClick={() => dispatch(openQuote("tours"))}
                 className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-xl bg-neutral-900 py-2.5 pl-4 pr-3 text-sm font-medium text-white shadow transition-colors hover:bg-neutral-700"
               >
                 Crear mi viaje
                 <span aria-hidden="true" className="h-4 w-px bg-white/25" />
-                <ChevronDownIcon className="size-4" />
-              </a>
+                <ArrowRightIcon className="size-4" />
+              </button>
             </div>
 
             <div className="mt-3 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-none md:flex-wrap md:justify-center [&::-webkit-scrollbar]:hidden">

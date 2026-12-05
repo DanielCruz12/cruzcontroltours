@@ -60,7 +60,7 @@ export default function CtaSection() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!isValidEmail(email)) {
-      setError("Enter a valid email address.");
+      setError("Ingresa un correo válido.");
       setSent(false);
       return;
     }
@@ -125,7 +125,7 @@ export default function CtaSection() {
             <span
               className={`block ${reveal("motion-safe:translate-y-full")}`}
             >
-              One subscription and your
+              Suscríbete y recibe
             </span>
           </span>
           <span className="block overflow-hidden">
@@ -135,7 +135,7 @@ export default function CtaSection() {
                 transitionDelay: visible && !settled ? "120ms" : "0ms",
               }}
             >
-              hiring problems{" "}
+              ofertas para tus{" "}
               <span
                 className="inline-flex items-center align-middle"
                 aria-hidden="true"
@@ -151,7 +151,7 @@ export default function CtaSection() {
                   </span>
                 ))}
               </span>{" "}
-              solved
+              viajes
             </span>
           </span>
         </h2>
@@ -166,13 +166,13 @@ export default function CtaSection() {
           <form onSubmit={handleSubmit} noValidate>
             <div className="flex items-center gap-2 rounded-full border border-neutral-200 bg-white p-1.5 pl-5 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.25)] transition-colors focus-within:border-neutral-500">
               <label htmlFor="cta-email" className="sr-only">
-                Email address
+                Correo electrónico
               </label>
               <input
                 id="cta-email"
                 type="email"
                 autoComplete="email"
-                placeholder="Email address"
+                placeholder="Correo electrónico"
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
@@ -186,7 +186,7 @@ export default function CtaSection() {
                 type="submit"
                 className="shrink-0 rounded-[14px] bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)] transition-colors hover:bg-neutral-700"
               >
-                Get matched
+                Suscribirme
               </button>
             </div>
           </form>
@@ -206,7 +206,7 @@ export default function CtaSection() {
               <span className="grid size-5 place-items-center rounded-full bg-neutral-900 text-white">
                 <CheckIcon className="size-3" />
               </span>
-              You&apos;re in! Check your inbox to get matched.
+              ¡Listo! Revisa tu correo para confirmar.
             </p>
           ) : null}
         </div>

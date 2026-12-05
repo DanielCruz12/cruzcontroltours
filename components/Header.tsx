@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { selectCartCount } from "@/lib/store/cartSlice";
+import { useAppSelector } from "@/lib/store/hooks";
 import {
   CartIcon,
   CheckIcon,
@@ -29,6 +31,7 @@ export default function Header() {
   const [langOpen, setLangOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
+  const cartCount = useAppSelector(selectCartCount);
 
   // Activa el cristal oscuro cuando la página ya no está arriba del todo
   useEffect(() => {
@@ -170,14 +173,26 @@ export default function Header() {
               )}
             </div>
 
-            {/* Carrito (temporal: solo el icono, sin funcionalidad todavía) */}
-            <button
-              type="button"
-              aria-label="Carrito de compras"
-              className="grid size-9 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            {/* Carrito */}
+            <Link
+              href="/carrito"
+              aria-label={
+                cartCount > 0
+                  ? `Carrito de compras, ${cartCount} artículos`
+                  : "Carrito de compras"
+              }
+              className="relative grid size-9 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
             >
               <CartIcon className="size-5" />
-            </button>
+              {cartCount > 0 && (
+                <span
+                  key={cartCount}
+                  className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-white text-[11px] font-extrabold text-neutral-900 ring-1 ring-charcoal/20 motion-safe:animate-[cart-pop_400ms_ease-out]"
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
 
             {/* Menú móvil */}
             <button
@@ -259,6 +274,14 @@ export default function Header() {
                 </li>
               ))}
             </ul>
+            <Link
+              href="/carrito"
+              onClick={() => setMenuOpen(false)}
+              className="mt-2 flex items-center justify-between rounded-xl bg-neutral-900 px-3 py-3 text-sm font-semibold text-white"
+            >
+              Carrito{cartCount > 0 ? ` (${cartCount})` : ""}
+              <CartIcon className="size-4" />
+            </Link>
           </nav>
 
           {/* Pie del panel */}

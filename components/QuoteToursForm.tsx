@@ -1,0 +1,237 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import {
+  QUOTE_CONFIG,
+  QUOTE_SURCHARGES,
+  QUOTE_ZONES,
+  getZoneById,
+} from "@/lib/quote-catalog";
+import {
+  buildWhatsAppUrl,
+  formatLongDate,
+  money,
+  rangeHasWeekend,
+  todayISO,
+} from "@/lib/quote-utils";
+import { QuoteField, QuoteResult, QuoteStepper, quoteInputClasses } from "./QuoteFields";
+
+type Duration = "medioDia" | "diaCompleto" | "variosDias";
+
+const DURATION_LABELS: Record<Duration, string> = {
+  medioDia: "Medio día",
+  diaCompleto: "Día completo",
+  variosDias: "Varios días",
+};
+
+type ToursResult = {
+  lines: { label: string; value: string }[];
+  totalLabel: string;
+  total: string;
+  whatsappUrl: string;
+};
+
+const TODAY = todayISO();
+
+export default function QuoteToursForm() {
+  const [zoneId, setZoneId] = useState(QUOTE_ZONES[0]?.id ?? "");
+  const [place, setPlace] = useState("");
+  const [duration, setDuration] = useState<Duration>("diaCompleto");
+  const [days, setDays] = useState(2);
+  const [date, setDate] = useState("");
+  const [people, setPeople] = useState<number>(QUOTE_CONFIG.minPeople);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<ToursResult | null>(null);
+
+  const zone = getZoneById(zoneId);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next: Record<string, string> = {};
+    if (!zone) next.zone = "Elige una zona.";
+    if (!date) next.date = "Elige la fecha.";
+    else if (date < TODAY) next.date = "La fecha no puede ser pasada.";
+    if (people < QUOTE_CONFIG.minPeople)
+      next.people = `Mínimo ${QUOTE_CONFIG.minPeople} personas.`;
+    setErrors(next);
+    if (Object.keys(next).length > 0 || !zone) return;
+
+    // Precio por persona según duración (null = solo por WhatsApp).
+    const perPerson =
+      duration === "medioDia"
+        ? zone.prices.medioDia
+        : duration === "diaCompleto"
+          ? zone.prices.diaCompleto
+          : zone.prices.diaCompleto != null
+            ? zone.prices.diaCompleto +
+              (days - 1) * (zone.prices.diaExtra ?? zone.prices.diaCompleto)
+            : null;
+
+    const dateLabel = formatLongDate(date);
+    const durationLabel =
+      duration === "variosDias"
+        ? `${days} días desde el ${dateLabel}`
+        : `${DURATION_LABELS[duration]} · ${dateLabel}`;
+    const destination = place.trim() ? `${place.trim()} (${zone.name})` : zone.name;
+
+    if (perPerson == null) {
+      // Sin tarifa: atajo directo a WhatsApp con todo prellenado.
+      setResult({
+        lines: [
+          { label: "Destino", value: destination },
+          { label: "Duración", value: DURATION_LABELS[duration] },
+          { label: "Fecha", value: dateLabel },
+          { label: "Personas", value: String(people) },
+        ],
+        totalLabel: "Precio",
+        total: "A convenir",
+        whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+          "Hola, quiero cotizar un tour:",
+          `• Destino: ${destination}`,
+          `• Duración: ${DURATION_LABELS[duration]}`,
+          `• Fecha: ${dateLabel}`,
+          `• Personas: ${people}`,
+        ]),
+      });
+      return;
+    }
+
+    const factor =
+      1 + (rangeHasWeekend(date, date) ? QUOTE_SURCHARGES.weekend : 0);
+    const total = perPerson * people * factor;
+    const margin = QUOTE_CONFIG.estimateMargin;
+    const low = Math.floor(total * (1 - margin));
+    const high = Math.ceil(total * (1 + margin));
+    const perPersonApprox = Math.round(total / people);
+
+    setResult({
+      lines: [
+        { label: "Destino", value: destination },
+        { label: "Duración", value: durationLabel },
+        { label: "Personas", value: String(people) },
+        { label: "Por persona (aprox.)", value: money(perPersonApprox) },
+      ],
+      totalLabel: "Estimado total",
+      total: `Entre ${money(low)} y ${money(high)}`,
+      whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+        "Hola, quiero cotizar un tour:",
+        `• Destino: ${destination}`,
+        `• Duración: ${durationLabel}`,
+        `• Personas: ${people}`,
+        `Estimado: entre ${money(low)} y ${money(high)} (${money(perPersonApprox)} por persona aprox.)`,
+      ]),
+    });
+  };
+
+  if (result) {
+    return (
+      <QuoteResult
+        lines={result.lines}
+        totalLabel={result.totalLabel}
+        total={result.total}
+        notes={[QUOTE_CONFIG.includedNote, QUOTE_CONFIG.estimateNote]}
+        whatsappUrl={result.whatsappUrl}
+        onBack={() => setResult(null)}
+      />
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <QuoteField label="Zona del destino" htmlFor="quote-zona" error={errors.zone}>
+        <select
+          id="quote-zona"
+          value={zoneId}
+          onChange={(event) => setZoneId(event.target.value)}
+          className={quoteInputClasses}
+        >
+          {QUOTE_ZONES.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </QuoteField>
+      {zone && (
+        <p className="-mt-2 text-xs leading-relaxed text-neutral-400">
+          Ej.: {zone.examples.join(" · ")}
+        </p>
+      )}
+
+      <QuoteField
+        label="Destino específico (opcional)"
+        htmlFor="quote-destino"
+        hint="Si tienes un lugar en mente, escríbelo y lo incluimos en tu cotización."
+      >
+        <input
+          id="quote-destino"
+          type="text"
+          value={place}
+          onChange={(event) => setPlace(event.target.value)}
+          placeholder="Ej.: cascadas de Juayúa"
+          maxLength={120}
+          className={quoteInputClasses}
+        />
+      </QuoteField>
+
+      <QuoteField label="Duración" htmlFor="quote-duracion">
+        <select
+          id="quote-duracion"
+          value={duration}
+          onChange={(event) => setDuration(event.target.value as Duration)}
+          className={quoteInputClasses}
+        >
+          {(Object.keys(DURATION_LABELS) as Duration[]).map((option) => (
+            <option key={option} value={option}>
+              {DURATION_LABELS[option]}
+            </option>
+          ))}
+        </select>
+      </QuoteField>
+
+      {duration === "variosDias" && (
+        <QuoteField label="Cantidad de días">
+          <QuoteStepper
+            value={days}
+            min={2}
+            max={30}
+            label="días"
+            onDecrease={() => setDays((value) => Math.max(2, value - 1))}
+            onIncrease={() => setDays((value) => Math.min(30, value + 1))}
+          />
+        </QuoteField>
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
+        <QuoteField
+          label={duration === "variosDias" ? "Fecha de inicio" : "Fecha"}
+          htmlFor="quote-fecha"
+          error={errors.date}
+        >
+          <input
+            id="quote-fecha"
+            type="date"
+            value={date}
+            min={TODAY}
+            onChange={(event) => setDate(event.target.value)}
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+        <QuoteField label="Personas" error={errors.people}>
+          <QuoteStepper
+            value={people}
+            min={1}
+            max={60}
+            label="personas"
+            onDecrease={() => setPeople((value) => Math.max(1, value - 1))}
+            onIncrease={() => setPeople((value) => Math.min(60, value + 1))}
+          />
+        </QuoteField>
+      </div>
+
+      <button type="submit" className="btn-negro mt-2 w-full">
+        Cotizar tour
+      </button>
+    </form>
+  );
+}

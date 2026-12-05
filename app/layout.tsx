@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import CartHydrator from "@/components/CartHydrator";
+import CartToast from "@/components/CartToast";
 import CookieBanner from "@/components/CookieBanner";
 import Providers from "@/components/Providers";
+import QuoteSheet from "@/components/QuoteSheet";
 import ScrollToTop from "@/components/ScrollToTop";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -56,7 +59,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <SmoothScroll />
         <Providers>
+          <CartHydrator />
           {children}
+          <CartToast />
+          <QuoteSheet />
           <ScrollToTop />
         </Providers>
         <WhatsAppFloat />

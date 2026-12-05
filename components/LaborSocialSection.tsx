@@ -3,22 +3,19 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useReveal } from "@/lib/useReveal";
-import {
-  HeartIcon,
-  HomeIcon,
-  ImageIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-} from "./icons";
+import { HeartIcon, HomeIcon, ImageIcon, UsersIcon } from "./icons";
 
 const GREEN = "#14532D";
 
-// ── Fotos del mosaico ────────────────────────────────────────────────
-// Para reemplazar una foto, cambia su `src` (o pon `null` para dejar el
-// placeholder de color). `fallbackClass` es el fondo si la foto falla.
+// ── Medios del mosaico (fotos y videos propios de Tito's Hope) ───────────
+// Para reemplazar un medio, cambia su `src`/`videoSrc` (o pon `null` para
+// dejar el placeholder de color). `fallbackClass` es el fondo si falla.
+// Si `videoSrc` tiene valor, la celda muestra el video en silencio con
+// autoplay; si no, muestra la foto de `src`.
 type MosaicPhoto = {
   key: string;
   src: string | null;
+  videoSrc?: string | null;
   alt: string;
   fallbackClass: string;
 };
@@ -26,32 +23,41 @@ type MosaicPhoto = {
 const PHOTOS: Record<string, MosaicPhoto> = {
   dog1: {
     key: "dog1",
-    src: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=800&auto=format&fit=crop",
-    alt: "Perro rescatado sonriendo a la cámara",
+    src: null,
+    videoSrc: "/titoshope/videos/1.mp4",
+    alt: "Video de perros rescatados por Tito's Hope",
     fallbackClass: "bg-[#E7EFE3]",
   },
   cat1: {
     key: "cat1",
     src: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=800&auto=format&fit=crop",
-    alt: "Gato rescatado mirando a la cámara",
+    alt: "Gato blanco rescatado mirando a la cámara",
+    fallbackClass: "bg-[#EFE9DC]",
+  },
+  acogeVideo: {
+    key: "acogeVideo",
+    src: null,
+    videoSrc: "/titoshope/videos/3.mp4",
+    alt: "Video de animales rescatados por Tito's Hope",
     fallbackClass: "bg-[#EFE9DC]",
   },
   dog2: {
     key: "dog2",
-    src: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?q=80&w=800&auto=format&fit=crop",
-    alt: "Cachorro rescatado en adopción",
+    src: "/titoshope/1.png",
+    alt: "Charlotte, perra rescatada por Tito's Hope sonriendo",
     fallbackClass: "bg-[#E2EBDD]",
   },
   cat2: {
     key: "cat2",
-    src: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?q=80&w=800&auto=format&fit=crop",
-    alt: "Gata rescatada con la mirada tierna",
+    src: null,
+    videoSrc: "/titoshope/videos/2.mp4",
+    alt: "Video de animales rescatados por Tito's Hope",
     fallbackClass: "bg-[#EDE7D8]",
   },
   ministry: {
     key: "ministry",
-    src: "https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=800&auto=format&fit=crop",
-    alt: "Voluntarios del ministerio preparando ayuda",
+    src: "/titoshope/2.png",
+    alt: "Perro rescatado por Tito's Hope con la lengua afuera",
     fallbackClass: "bg-[#DCE8D5]",
   },
 };
@@ -61,19 +67,13 @@ const ACTIONS = [
     icon: HeartIcon,
     title: "Dona",
     phrase: "Ayúdanos a salvar vidas",
-    bg: "bg-white",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Acoge",
-    phrase: "Brinda un lugar seguro",
-    bg: "bg-[#FAF5EC]",
+    bg: "bg-[#DCE8D5]",
   },
   {
     icon: HomeIcon,
     title: "Adopta",
     phrase: "Dale un hogar para siempre",
-    bg: "bg-white",
+    bg: "bg-[#E2EBDD]",
   },
   {
     icon: UsersIcon,
@@ -109,6 +109,42 @@ function MosaicImage({ photo }: { photo: MosaicPhoto }) {
       loading="lazy"
       onError={() => setFailed(true)}
       className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
+    />
+  );
+}
+
+function MosaicVideo({ photo }: { photo: MosaicPhoto }) {
+  const [failed, setFailed] = useState(false);
+  if (!photo.videoSrc || failed) {
+    return (
+      <div
+        role="img"
+        aria-label={photo.alt}
+        className={`grid h-full w-full place-items-center ${photo.fallbackClass}`}
+      >
+        <ImageIcon className="size-10 text-neutral-400" />
+      </div>
+    );
+  }
+  return (
+    <video
+      src={photo.videoSrc}
+      aria-label={photo.alt}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      ref={(element) => {
+        // `muted` por atributo no basta en algunos navegadores para el
+        // autoplay: se fuerza la propiedad y se intenta reproducir.
+        if (element) {
+          element.muted = true;
+          element.play().catch(() => {});
+        }
+      }}
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
     />
   );
 }
@@ -196,9 +232,9 @@ export default function LaborSocialSection() {
             </p>
           </div>
 
-          {/* Foto: perro */}
+          {/* Video: perros rescatados */}
           <div className={cellClass(1)} style={cellDelay(1)}>
-            <MosaicImage photo={PHOTOS.dog1} />
+            <MosaicVideo photo={PHOTOS.dog1} />
           </div>
 
           {/* Dona */}
@@ -211,47 +247,42 @@ export default function LaborSocialSection() {
             style={cellDelay(2)}
           />
 
-          {/* Foto: gato */}
+          {/* Foto: gato blanco (se conserva) */}
           <div className={cellClass(3)} style={cellDelay(3)}>
             <MosaicImage photo={PHOTOS.cat1} />
           </div>
 
-          {/* Acoge */}
-          <ActionCard
-            action={ACTIONS[1]}
-            className={cellClass(
-              4,
-              `${ACTIONS[1].bg} motion-safe:hover:-translate-y-0.5`,
-            )}
-            style={cellDelay(4)}
-          />
+          {/* Video: acoge */}
+          <div className={cellClass(4)} style={cellDelay(4)}>
+            <MosaicVideo photo={PHOTOS.acogeVideo} />
+          </div>
 
-          {/* Foto: perro 2 */}
+          {/* Foto: Charlotte */}
           <div className={cellClass(5)} style={cellDelay(5)}>
             <MosaicImage photo={PHOTOS.dog2} />
           </div>
 
           {/* Adopta */}
           <ActionCard
-            action={ACTIONS[2]}
+            action={ACTIONS[1]}
             className={cellClass(
               6,
-              `${ACTIONS[2].bg} motion-safe:hover:-translate-y-0.5`,
+              `${ACTIONS[1].bg} motion-safe:hover:-translate-y-0.5`,
             )}
             style={cellDelay(6)}
           />
 
-          {/* Foto: gato 2 */}
+          {/* Video: rescate */}
           <div className={cellClass(7)} style={cellDelay(7)}>
-            <MosaicImage photo={PHOTOS.cat2} />
+            <MosaicVideo photo={PHOTOS.cat2} />
           </div>
 
           {/* Sé voluntario */}
           <ActionCard
-            action={ACTIONS[3]}
+            action={ACTIONS[2]}
             className={cellClass(
               8,
-              `${ACTIONS[3].bg} motion-safe:hover:-translate-y-0.5`,
+              `${ACTIONS[2].bg} motion-safe:hover:-translate-y-0.5`,
             )}
             style={cellDelay(8)}
           />

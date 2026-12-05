@@ -1,0 +1,276 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import {
+  DELIVERY_FEES,
+  PRIVATE_SERVICE,
+  QUOTE_CONFIG,
+  QUOTE_SURCHARGES,
+  QUOTE_ZONES,
+  RENTAL_RULES,
+  RENTAL_VEHICLES,
+  getVehicleById,
+  getZoneById,
+} from "@/lib/quote-catalog";
+import {
+  buildWhatsAppUrl,
+  daysBetweenInclusive,
+  formatLongDate,
+  money,
+  rangeHasWeekend,
+  todayISO,
+} from "@/lib/quote-utils";
+import { QuoteField, QuoteResult, QuoteStepper, quoteInputClasses } from "./QuoteFields";
+
+type TransportMode = "rental" | "private";
+
+type TransportResult = {
+  lines: { label: string; value: string }[];
+  totalLabel: string;
+  total: string;
+  whatsappUrl: string;
+};
+
+const TODAY = todayISO();
+
+export default function QuoteTransportForm() {
+  const [mode, setMode] = useState<TransportMode>("rental");
+  const [vehicleId, setVehicleId] = useState(RENTAL_VEHICLES[0]?.id ?? "");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [people, setPeople] = useState(2);
+  const [deliveryZoneId, setDeliveryZoneId] = useState(QUOTE_ZONES[0]?.id ?? "");
+  const [pickup, setPickup] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<TransportResult | null>(null);
+
+  const vehicle = getVehicleById(vehicleId);
+  const deliveryZone = getZoneById(deliveryZoneId);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next: Record<string, string> = {};
+    if (mode === "rental" && !vehicle) next.vehicle = "Elige un vehículo.";
+    if (!from) next.from = "Elige la fecha inicial.";
+    else if (from < TODAY) next.from = "La fecha no puede ser pasada.";
+    if (!to) next.to = "Elige la fecha final.";
+    else if (from && to < from) next.to = "Debe ser igual o posterior al inicio.";
+    const days = from && to ? daysBetweenInclusive(from, to) : null;
+    const minDays = mode === "rental" ? RENTAL_RULES.minDays : PRIVATE_SERVICE.minDays;
+    if (days != null && days < minDays)
+      next.to = `Mínimo ${minDays} ${minDays === 1 ? "día" : "días"}.`;
+    if (people < 1) next.people = "Indica cuántas personas viajan.";
+    if (mode === "rental" && !deliveryZone) next.delivery = "Elige la zona de entrega.";
+    setErrors(next);
+    if (Object.keys(next).length > 0 || days == null) return;
+
+    const factor =
+      1 + (rangeHasWeekend(from, to) ? QUOTE_SURCHARGES.weekend : 0);
+    const rangeLabel = `${formatLongDate(from)} → ${formatLongDate(to)} (${days} ${days === 1 ? "día" : "días"})`;
+
+    if (mode === "rental" && vehicle && deliveryZone) {
+      const subtotal = vehicle.pricePerDay * days * factor;
+      const fee = DELIVERY_FEES[deliveryZone.id] ?? 0;
+      const total = Math.round(subtotal + fee);
+      setResult({
+        lines: [
+          { label: "Vehículo", value: `${vehicle.name} · ${vehicle.seats}` },
+          { label: "Período", value: rangeLabel },
+          { label: "Alquiler", value: `${money(vehicle.pricePerDay)} × ${days} días` },
+          {
+            label: `Entrega (${deliveryZone.name})`,
+            value: fee === 0 ? "Gratis" : money(fee),
+          },
+          { label: "Personas", value: String(people) },
+        ],
+        totalLabel: "Total estimado",
+        total: money(total),
+        whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+          "Hola, quiero cotizar un alquiler:",
+          `• Vehículo: ${vehicle.name} (${vehicle.seats})`,
+          `• Período: ${rangeLabel}`,
+          `• Personas: ${people}`,
+          `• Entrega: ${deliveryZone.name}${fee === 0 ? " (gratis)" : ` (${money(fee)})`}`,
+          `Total estimado: ${money(total)}`,
+        ]),
+      });
+      return;
+    }
+
+    // Servicio privado con motorista.
+    const total = Math.round(PRIVATE_SERVICE.pricePerDay * days * factor);
+    const pickupLabel = pickup.trim() ? pickup.trim() : "A convenir";
+    setResult({
+      lines: [
+        { label: "Servicio", value: "Privado con motorista" },
+        { label: "Período", value: rangeLabel },
+        {
+          label: "Tarifa",
+          value: `${money(PRIVATE_SERVICE.pricePerDay)} × ${days} ${days === 1 ? "día" : "días"}`,
+        },
+        { label: "Personas", value: String(people) },
+        { label: "Recoger en", value: pickupLabel },
+      ],
+      totalLabel: "Total estimado",
+      total: money(total),
+      whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+        "Hola, quiero cotizar un servicio privado con motorista:",
+        `• Período: ${rangeLabel}`,
+        `• Personas: ${people}`,
+        `• Recoger en: ${pickupLabel}`,
+        `Total estimado: ${money(total)}`,
+      ]),
+    });
+  };
+
+  if (result) {
+    return (
+      <QuoteResult
+        lines={result.lines}
+        totalLabel={result.totalLabel}
+        total={result.total}
+        notes={
+          mode === "rental"
+            ? [
+                vehicle?.withDriverOnly
+                  ? "Este vehículo solo se alquila con motorista."
+                  : `Alquiler mínimo de ${RENTAL_RULES.minDays} días.`,
+                QUOTE_CONFIG.estimateNote,
+              ]
+            : [PRIVATE_SERVICE.note, QUOTE_CONFIG.estimateNote]
+        }
+        whatsappUrl={result.whatsappUrl}
+        onBack={() => setResult(null)}
+      />
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <div
+        role="group"
+        aria-label="Modalidad"
+        className="grid grid-cols-2 gap-1 rounded-2xl bg-neutral-100 p-1"
+      >
+        {(
+          [
+            { id: "rental", label: "Alquiler" },
+            { id: "private", label: "Con motorista" },
+          ] as { id: TransportMode; label: string }[]
+        ).map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={mode === option.id}
+            onClick={() => setMode(option.id)}
+            className={`rounded-xl px-3 py-2 text-sm transition-colors ${
+              mode === option.id
+                ? "bg-white font-bold text-neutral-900 shadow-sm"
+                : "font-medium text-neutral-500 hover:text-neutral-800"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "rental" && (
+        <QuoteField label="Vehículo" htmlFor="quote-vehiculo" error={errors.vehicle}>
+          <select
+            id="quote-vehiculo"
+            value={vehicleId}
+            onChange={(event) => setVehicleId(event.target.value)}
+            className={quoteInputClasses}
+          >
+            {RENTAL_VEHICLES.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name} · {option.seats} · {money(option.pricePerDay)}/día
+              </option>
+            ))}
+          </select>
+        </QuoteField>
+      )}
+      {mode === "rental" && vehicle?.withDriverOnly && (
+        <p className="-mt-2 text-xs leading-relaxed text-neutral-400">
+          Este vehículo solo se alquila con motorista.
+        </p>
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
+        <QuoteField label="Desde" htmlFor="quote-desde" error={errors.from}>
+          <input
+            id="quote-desde"
+            type="date"
+            value={from}
+            min={TODAY}
+            onChange={(event) => setFrom(event.target.value)}
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+        <QuoteField label="Hasta" htmlFor="quote-hasta" error={errors.to}>
+          <input
+            id="quote-hasta"
+            type="date"
+            value={to}
+            min={from || TODAY}
+            onChange={(event) => setTo(event.target.value)}
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <QuoteField label="Personas" error={errors.people}>
+          <QuoteStepper
+            value={people}
+            min={1}
+            max={60}
+            label="personas"
+            onDecrease={() => setPeople((value) => Math.max(1, value - 1))}
+            onIncrease={() => setPeople((value) => Math.min(60, value + 1))}
+          />
+        </QuoteField>
+        {mode === "rental" ? (
+          <QuoteField
+            label="Entrega del vehículo"
+            htmlFor="quote-entrega"
+            error={errors.delivery}
+          >
+            <select
+              id="quote-entrega"
+              value={deliveryZoneId}
+              onChange={(event) => setDeliveryZoneId(event.target.value)}
+              className={quoteInputClasses}
+            >
+              {QUOTE_ZONES.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </QuoteField>
+        ) : (
+          <QuoteField
+            label="¿Dónde te recogemos?"
+            htmlFor="quote-recoger"
+            hint="Opcional, lo confirmamos por WhatsApp."
+          >
+            <input
+              id="quote-recoger"
+              type="text"
+              value={pickup}
+              onChange={(event) => setPickup(event.target.value)}
+              placeholder="Ej.: hotel en San Salvador"
+              maxLength={120}
+              className={quoteInputClasses}
+            />
+          </QuoteField>
+        )}
+      </div>
+
+      <button type="submit" className="btn-negro mt-2 w-full">
+        Cotizar {mode === "rental" ? "alquiler" : "servicio"}
+      </button>
+    </form>
+  );
+}

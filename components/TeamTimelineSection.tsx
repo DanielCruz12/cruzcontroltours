@@ -393,16 +393,16 @@ export default function TeamTimelineSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 max-w-2xl text-start sm:mb-10">
-          <p className="pill-negro">Our team</p>
+          <p className="pill-negro">Nuestro equipo</p>
           <h2
             id="equipo-selector-titulo"
             className="mt-4 text-4xl font-light leading-[1.05] tracking-[-0.02em] text-neutral-900 sm:text-[56px]"
           >
-            The people behind your trip.
+            Las personas detrás de tu viaje.
           </h2>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-neutral-500">
-            Local guides and travel experts who turn every tour into an
-            unforgettable experience.
+            Guías locales y expertos en viajes que convierten cada tour en
+            una experiencia inolvidable.
           </p>
         </div>
         <div className="rounded-[24px] p-3 sm:rounded-[32px] sm:p-4">

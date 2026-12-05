@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { SITE_CONFIG, gridColsClass } from "@/lib/site-config";
+import { openQuote } from "@/lib/store/quoteSlice";
+import { useAppDispatch } from "@/lib/store/hooks";
 import { useReveal } from "@/lib/useReveal";
 
 type Capability = {
@@ -82,6 +83,7 @@ function CapabilityImage({ src, alt }: { src: string; alt: string }) {
 }
 
 export default function CapabilitiesSection() {
+  const dispatch = useAppDispatch();
   const [visibleCount, setVisibleCount] = useState(
     SITE_CONFIG.capabilitiesPageSize,
   );
@@ -113,9 +115,13 @@ export default function CapabilitiesSection() {
               Mudanzas, vehículos de alquiler y traslados privados o
               empresariales — con la misma puntualidad y cuidado de siempre.
             </p>
-            <Link href="/contacto" className="btn-negro mt-6">
+            <button
+              type="button"
+              onClick={() => dispatch(openQuote("transport"))}
+              className="btn-negro mt-6"
+            >
               Cotizar un servicio
-            </Link>
+            </button>
           </div>
         </div>
 

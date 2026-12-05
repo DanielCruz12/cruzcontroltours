@@ -1,15 +1,23 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { addItem } from "@/lib/store/cartSlice";
+import { useAppDispatch } from "@/lib/store/hooks";
 import { useReveal } from "@/lib/useReveal";
-import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import {
+  ArrowRightIcon,
+  CartIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "./icons";
 
 const TABS = [
-  "All",
+  "Todos",
   "Camisas",
   "Gorras",
   "Bolsones",
@@ -19,13 +27,15 @@ const TABS = [
 ] as const;
 
 type Tab = (typeof TABS)[number];
-type Category = Exclude<Tab, "All">;
+type Category = Exclude<Tab, "Todos">;
 
 type Project = {
   id: string;
   category: Category;
   title: string;
   subtitle: string;
+  /** Precio en USD. */
+  price: number;
   image: string;
   imageAlt: string;
 };
@@ -44,6 +54,7 @@ const PROJECTS: Project[] = [
   {
     id: "camisa-ruta-flores",
     category: "Camisas",
+    price: 18,
     title: "Camisa Ruta de las Flores",
     subtitle: "Camisas · Algodón",
     image: pximg(11671964),
@@ -52,6 +63,7 @@ const PROJECTS: Project[] = [
   {
     id: "camisa-volcan",
     category: "Camisas",
+    price: 18,
     title: "Camisa Volcán Ilamatepec",
     subtitle: "Camisas · Algodón",
     image: pximg(8532616),
@@ -60,6 +72,7 @@ const PROJECTS: Project[] = [
   {
     id: "camisa-tunco",
     category: "Camisas",
+    price: 18,
     title: "Camisa El Tunco Surf",
     subtitle: "Camisas · Manga corta",
     image: pximg(10877346),
@@ -68,6 +81,7 @@ const PROJECTS: Project[] = [
   {
     id: "gorra-coatepeque",
     category: "Gorras",
+    price: 15,
     title: "Gorra Lago Coatepeque",
     subtitle: "Gorras · Bordada",
     image: pximg(18417334),
@@ -76,6 +90,7 @@ const PROJECTS: Project[] = [
   {
     id: "gorra-cct",
     category: "Gorras",
+    price: 15,
     title: "Gorra Cruz Control Tours",
     subtitle: "Gorras · Clásica",
     image: pximg(1878821),
@@ -84,6 +99,7 @@ const PROJECTS: Project[] = [
   {
     id: "gorra-volcanes",
     category: "Gorras",
+    price: 15,
     title: "Gorra Parque Los Volcanes",
     subtitle: "Gorras · Trucker",
     image: pximg(18843020),
@@ -92,6 +108,7 @@ const PROJECTS: Project[] = [
   {
     id: "bolson-playa",
     category: "Bolsones",
+    price: 25,
     title: "Bolsón playero El Cuco",
     subtitle: "Bolsones · Lona",
     image: pximg(9869067),
@@ -100,6 +117,7 @@ const PROJECTS: Project[] = [
   {
     id: "bolson-viajero",
     category: "Bolsones",
+    price: 28,
     title: "Bolsón viajero CCT",
     subtitle: "Bolsones · Reforzado",
     image: pximg(35685430),
@@ -108,6 +126,7 @@ const PROJECTS: Project[] = [
   {
     id: "cartera-cuero",
     category: "Carteras",
+    price: 35,
     title: "Cartera de cuero artesanal",
     subtitle: "Carteras · Cuero",
     image: pximg(4452390),
@@ -116,6 +135,7 @@ const PROJECTS: Project[] = [
   {
     id: "cartera-tejida",
     category: "Carteras",
+    price: 30,
     title: "Cartera tejida Nahuizalco",
     subtitle: "Carteras · Artesanal",
     image: pximg(6444094),
@@ -124,6 +144,7 @@ const PROJECTS: Project[] = [
   {
     id: "taza-volcan",
     category: "Tazas",
+    price: 10,
     title: "Taza Volcán de Santa Ana",
     subtitle: "Tazas · Cerámica",
     image: pximg(4065909),
@@ -132,6 +153,7 @@ const PROJECTS: Project[] = [
   {
     id: "taza-flores",
     category: "Tazas",
+    price: 10,
     title: "Taza Ruta de las Flores",
     subtitle: "Tazas · Cerámica",
     image: pximg(10279426),
@@ -140,6 +162,7 @@ const PROJECTS: Project[] = [
   {
     id: "cafe-apaneca",
     category: "Café",
+    price: 12,
     title: "Café de altura Apaneca",
     subtitle: "Café · Tueste medio",
     image: pximg(28495600),
@@ -148,6 +171,7 @@ const PROJECTS: Project[] = [
   {
     id: "cafe-finca",
     category: "Café",
+    price: 14,
     title: "Café finca Santa Leticia",
     subtitle: "Café · Tueste oscuro",
     image: pximg(8234659),
@@ -176,8 +200,57 @@ function PortfolioImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+// Explosión simple de confetti en el punto del clic.
+// Con movimiento reducido no hace nada.
+function confettiBurst(x: number, y: number, count = 28) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#14532D", "#25D366", "#F5B301", "#FF6B6B", "#4AA8FF"];
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("span");
+    piece.setAttribute("aria-hidden", "true");
+    const size = 6 + Math.random() * 6;
+    Object.assign(piece.style, {
+      position: "fixed",
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${size}px`,
+      height: `${size * (Math.random() < 0.5 ? 1 : 0.5)}px`,
+      backgroundColor: colors[i % colors.length],
+      borderRadius: Math.random() < 0.3 ? "999px" : "2px",
+      pointerEvents: "none",
+      zIndex: "80",
+      margin: "0",
+    });
+    document.body.appendChild(piece);
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 60 + Math.random() * 130;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance + 110; // caen hacia abajo
+    const rotation = (Math.random() - 0.5) * 720;
+    const animation = piece.animate(
+      [
+        { transform: "translate(-50%, -50%) rotate(0deg)", opacity: 1 },
+        {
+          transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rotation}deg)`,
+          opacity: 0,
+        },
+      ],
+      {
+        duration: 700 + Math.random() * 500,
+        easing: "cubic-bezier(0.15, 0.85, 0.45, 1)",
+      },
+    );
+    animation.onfinish = () => piece.remove();
+    // Respaldo por si la animación nunca termina.
+    window.setTimeout(() => piece.remove(), 1600);
+  }
+}
+
 export default function PortfolioSection() {
-  const [activeTab, setActiveTab] = useState<Tab>("All");
+  const dispatch = useAppDispatch();
+  const [activeTab, setActiveTab] = useState<Tab>("Todos");
+  const [addedId, setAddedId] = useState<string | null>(null);
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const [progress, setProgress] = useState(0);
   const [canLeft, setCanLeft] = useState(false);
@@ -192,7 +265,7 @@ export default function PortfolioSection() {
 
   const activeIndex = TABS.indexOf(activeTab);
   const projects =
-    activeTab === "All"
+    activeTab === "Todos"
       ? PROJECTS
       : PROJECTS.filter((project) => project.category === activeTab);
 
@@ -254,32 +327,50 @@ export default function PortfolioSection() {
     tabRefs.current[next]?.focus();
   };
 
+  const handleAdd = (project: Project, event: MouseEvent<HTMLButtonElement>) => {
+    dispatch(
+      addItem({
+        id: project.id,
+        title: project.title,
+        subtitle: project.subtitle,
+        price: project.price,
+        image: project.image,
+      }),
+    );
+    confettiBurst(event.clientX, event.clientY);
+    setAddedId(project.id);
+    window.setTimeout(() => {
+      setAddedId((current) => (current === project.id ? null : current));
+    }, 1500);
+  };
+
   return (
     <section
+      id="tienda"
       aria-labelledby="portafolio-titulo"
-      className="bg-white py-20 sm:py-28"
+      className="scroll-mt-16 bg-white py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Encabezado en dos columnas */}
         <div className="grid gap-8 lg:grid-cols-2 lg:items-end">
           <div>
-            <p className="pill-negro">Our marketplace</p>
+            <p className="pill-negro">Nuestra tienda</p>
             <h2
               id="portafolio-titulo"
               className="mt-6 text-[44px] font-light leading-[1.05] tracking-[-0.02em] text-neutral-900 sm:text-[64px]"
             >
-              Add the range
+              Llévate un recuerdo
               <br />
-              your team is missing.
+              de El Salvador.
             </h2>
           </div>
           <div>
             <p className="max-w-[420px] text-base leading-relaxed text-neutral-500">
-              One subscription, every creative skill. Senior designers and AI
-              workflows that ship production-ready work every week.
+              Camisas, gorras, café y artesanías salvadoreñas para llevar tu
+              viaje contigo a casa.
             </p>
             <Link href="/contacto" className="btn-negro mt-6">
-              Start a project
+              Contáctanos
               <ArrowRightIcon className="size-4" />
             </Link>
           </div>
@@ -377,13 +468,34 @@ export default function PortfolioSection() {
                       {project.category}
                     </p>
                   </div>
-                  <div className="px-3 pb-2 pt-4">
+                  <div className="px-3 pb-3 pt-4">
                     <h3 className="text-[18px] font-normal leading-snug text-neutral-900">
                       {project.title}
                     </h3>
                     <p className="mt-1 text-sm text-neutral-500">
                       {project.subtitle}
                     </p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <p className="text-lg font-extrabold text-neutral-900">
+                        ${project.price}
+                      </p>
+                      {addedId === project.id ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-4 py-2 text-xs font-bold text-white">
+                          <CheckIcon className="size-4" />
+                          Agregado
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(event) => handleAdd(project, event)}
+                          aria-label={`Agregar ${project.title} al carrito`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-900/30 px-4 py-2 text-xs font-bold text-neutral-900 transition-colors hover:border-neutral-900 hover:bg-neutral-900 hover:text-white"
+                        >
+                          <CartIcon className="size-4" />
+                          Agregar
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               ))}

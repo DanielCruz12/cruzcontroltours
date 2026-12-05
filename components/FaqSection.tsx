@@ -52,24 +52,24 @@ export default function FaqSection() {
             id={`${idPrefix}-titulo`}
             className="titulo-display mt-6 text-neutral-900"
           >
-            Questions,
+            Preguntas,
             <br />
-            answered.
+            Frecuentes.
           </h2>
 
           <div className="mt-10 rounded-[24px] bg-[#F3F3F3] p-7">
             <p className="text-xl font-medium text-neutral-900">
-              Still have a question?
+              ¿Aún tienes una pregunta?
             </p>
             <p className="mt-2 text-base leading-relaxed text-neutral-500">
-              Can&apos;t find the answer you&apos;re looking for? Our team
-              will get back to you shortly.
+              ¿No encuentras la respuesta que buscas? Nuestro equipo te
+              responderá pronto.
             </p>
             <a
               href="/contacto"
               className="btn-negro mt-6"
             >
-              Book a demo
+              Contáctanos
             </a>
           </div>
         </div>
