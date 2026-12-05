@@ -8,12 +8,13 @@ import { CheckIcon } from "./icons";
 
 const AUTOPLAY_MS = 8_000;
 
-// NOTA: contenido temporal para maquetar. Reemplazar con los miembros
-// reales del equipo (nombre, cargo, años, especialidades, tareas y foto
-// propia) antes de producción.
+// Miembros reales del equipo. Fotos y años pendientes: cuando se agreguen,
+// pasar `photo` (URL propia) y `years` en cada miembro.
 type Member = {
   id: string;
   name: string;
+  /** Apodo que se muestra junto al nombre (opcional). */
+  nickname?: string;
   role: string;
   years: number | null;
   chips: string[];
@@ -22,165 +23,163 @@ type Member = {
   photo: string | null;
 };
 
-const img = (id: string, width = 900) =>
-  `https://images.unsplash.com/${id}?q=80&w=${width}&auto=format&fit=crop`;
-
 const MEMBERS: Member[] = [
   {
-    id: "carlos-cruz",
-    name: "Carlos Cruz",
-    role: "Fundador y gerente general",
-    years: 12,
-    chips: ["Estrategia", "Operaciones", "Alianzas"],
+    id: "tony",
+    name: "Tony",
+    nickname: "El Gallo",
+    role: "CEO y Fundador · Dirección General",
+    years: null,
+    chips: ["Dirección", "Estrategia", "Liderazgo"],
     duties: [
       {
-        title: "Operación diaria",
-        desc: "Dirige los tours, traslados y mudanzas de cada día.",
+        title: "Dirección general",
+        desc: "Liderazgo estratégico y visión integral de la operación.",
       },
       {
-        title: "Nuevas rutas",
-        desc: "Diseña experiencias por todo El Salvador.",
+        title: "Gestión ejecutiva",
+        desc: "Toma de decisiones clave, alianzas y crecimiento del negocio.",
       },
       {
-        title: "Alianzas clave",
-        desc: "Gestiona hoteles, agencias y proveedores.",
+        title: "Supervisión de áreas",
+        desc: "Alineación de operaciones, flota, tours y atención al cliente.",
       },
       {
-        title: "Calidad y seguridad",
-        desc: "Supervisa la flota y el servicio.",
+        title: "Cultura y marca",
+        desc: "Representación institucional y respaldo directo en campo.",
       },
     ],
-    photo: img("photo-1560250097-0b93528c311a"),
+    photo: null,
   },
   {
-    id: "maria-torres",
-    name: "María Torres",
-    role: "Coordinadora de tours",
-    years: 8,
-    chips: ["Itinerarios", "Reservas", "Grupos"],
+    id: "monica",
+    name: "Mónica",
+    role: "Gerente de Operaciones · Coordinadora de Tours",
+    years: null,
+    chips: ["Operaciones", "Logística", "Tours"],
     duties: [
       {
-        title: "Itinerarios a medida",
-        desc: "Arma el plan ideal para cada grupo o familia.",
+        title: "Gestión operativa",
+        desc: "Supervisión general y control de calidad.",
       },
       {
-        title: "Reservas al día",
-        desc: "Confirma horarios y puntos de encuentro.",
+        title: "Coordinación de tours",
+        desc: "Planificación de rutas, tiempos y logística.",
       },
       {
-        title: "Coordinación total",
-        desc: "Une guías, transporte y alimentación.",
+        title: "Gestión de equipo",
+        desc: "Asignación de guías, motoristas y recursos.",
       },
       {
-        title: "Eventos y grupos",
-        desc: "Atiende solicitudes especiales y corporativos.",
+        title: "Experiencia del cliente",
+        desc: "Garantía de estándares en cada recorrido.",
       },
     ],
-    photo: img("photo-1573496359142-b8d87734a5a2"),
+    photo: null,
   },
   {
-    id: "jorge-mendez",
-    name: "Jorge Méndez",
-    role: "Guía principal de aventura",
-    years: 10,
-    chips: ["Volcanes", "Senderismo", "Surf"],
+    id: "sofia",
+    name: "Sofía",
+    role: "Coordinadora de Tours · Redes Sociales y Atención al Cliente",
+    years: null,
+    chips: ["Atención al cliente", "Redes sociales", "Tours"],
     duties: [
       {
-        title: "Tours de aventura",
-        desc: "Lidera volcanes, senderismo y surf.",
+        title: "Servicio al cliente",
+        desc: "Asistencia personalizada antes, durante y después del tour.",
       },
       {
-        title: "Seguridad primero",
-        desc: "Cuida al grupo en cada recorrido.",
+        title: "Coordinación de reservas",
+        desc: "Gestión de itinerarios y confirmaciones.",
       },
       {
-        title: "Historia viva",
-        desc: "Cuenta la cultura de cada lugar.",
+        title: "Redes sociales",
+        desc: "Manejo de comunidad, contenido y canales digitales.",
       },
       {
-        title: "Ritmo a tu medida",
-        desc: "Adapta el tour a cada grupo.",
+        title: "Seguimiento",
+        desc: "Resolución de consultas y soporte continuo al viajero.",
       },
     ],
-    photo: img("photo-1507003211169-0a1dd7228f2d"),
+    photo: null,
   },
   {
-    id: "sofia-ramos",
-    name: "Sofía Ramos",
-    role: "Atención al viajero",
-    years: 6,
-    chips: ["WhatsApp", "Cotizaciones", "Post-viaje"],
+    id: "dj",
+    name: "Dj",
+    role: "Jefe de Taller · Mantenimiento y Motorista",
+    years: null,
+    chips: ["Mecánica", "Flota", "Transporte"],
     duties: [
       {
-        title: "Cotizaciones rápidas",
-        desc: "Responde por WhatsApp, correo y redes.",
+        title: "Jefatura de taller",
+        desc: "Diagnóstico y mantenimiento preventivo de la flota.",
       },
       {
-        title: "Acompañamiento total",
-        desc: "Contigo antes, durante y después.",
+        title: "Seguridad vehicular",
+        desc: "Revisión mecánica previa a cada salida.",
       },
       {
-        title: "Cambios e imprevistos",
-        desc: "Gestiona fechas y reembolsos.",
+        title: "Conducción en ruta",
+        desc: "Traslados seguros en todo tipo de terreno.",
       },
       {
-        title: "Mejora continua",
-        desc: "Escucha opiniones para mejorar.",
+        title: "Control de unidades",
+        desc: "Disponibilidad y óptimo estado de los vehículos.",
       },
     ],
-    photo: img("photo-1438761681033-6461ffad8d80"),
+    photo: null,
   },
   {
-    id: "diego-hernandez",
-    name: "Diego Hernández",
-    role: "Guía local — Ruta de las Flores",
-    years: 7,
-    chips: ["Café", "Pueblos", "Cascadas"],
+    id: "g",
+    name: "G",
+    role: "Motorista · Traductor y Call Center",
+    years: null,
+    chips: ["Bilingüe", "Transporte", "Call Center"],
     duties: [
       {
-        title: "Ruta de las Flores",
-        desc: "Guía cada pueblo de la ruta.",
+        title: "Conducción turística",
+        desc: "Traslados puntuales y seguros en ruta.",
       },
       {
-        title: "Catas de café",
-        desc: "Con productores locales.",
+        title: "Traducción en vivo",
+        desc: "Comunicación fluida con viajeros internacionales.",
       },
       {
-        title: "Rincones secretos",
-        desc: "Murales, cascadas y miradores.",
+        title: "Atención en Call Center",
+        desc: "Soporte telefónico y gestión de reservaciones.",
       },
       {
-        title: "Recomendaciones",
-        desc: "Dónde comer y qué comprar.",
+        title: "Asistencia en ruta",
+        desc: "Acompañamiento y orientación bilingüe.",
       },
     ],
-    photo: img("photo-1500648767791-00dcc994a43e"),
+    photo: null,
   },
   {
-    id: "carmen-aguilar",
-    name: "Carmen Aguilar",
-    role: "Logística y transporte",
-    years: 9,
-    chips: ["Flota", "Mudanzas", "Traslados"],
+    id: "gerson",
+    name: "Gerson",
+    role: "Motorista · Transporte Turístico",
+    years: null,
+    chips: ["Transporte", "Rutas", "Puntualidad"],
     duties: [
       {
-        title: "Rutas y horarios",
-        desc: "Planifica recogidas y tiempos.",
+        title: "Traslados turísticos",
+        desc: "Conducción segura hacia todos los destinos.",
       },
       {
-        title: "Mudanzas y empresas",
-        desc: "Coordina cada traslado.",
+        title: "Conocimiento de rutas",
+        desc: "Dominio de accesos, tiempos y carreteras locales.",
       },
       {
-        title: "Flota impecable",
-        desc: "Vehículos al día y en óptimas condiciones.",
+        title: "Puntualidad",
+        desc: "Cumplimiento estricto de itinerarios y recogidas.",
       },
       {
-        title: "Conductores",
-        desc: "Supervisa llegadas puntuales.",
+        title: "Atención a bordo",
+        desc: "Confort y seguridad durante todo el trayecto.",
       },
     ],
-    photo: img("photo-1544005313-94ddf0286df2"),
+    photo: null,
   },
 ];
 
@@ -435,6 +434,12 @@ export default function TeamTimelineSection() {
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="text-xl font-bold text-neutral-900 sm:text-2xl">
                         {member.name}
+                        {member.nickname && (
+                          <span className="font-light text-neutral-500">
+                            {" "}
+                            “{member.nickname}”
+                          </span>
+                        )}
                       </h3>
                       <p className="flex shrink-0 items-center gap-1.5 rounded-full bg-white py-1.5 pl-1.5 pr-2.5 text-xs font-medium text-neutral-900 shadow-sm sm:pr-3 sm:text-[13px]">
                         <span className="grid size-5 place-items-center rounded-full bg-neutral-900 text-white">

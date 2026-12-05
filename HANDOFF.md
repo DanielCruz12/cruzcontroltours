@@ -331,3 +331,7 @@ npm run lint    # eslint
 2. API: fuera Bearer y fns de auth; nuevo `submitPlannerContact` + `lib/api/turnstile.ts` (oráculo).
 3. Bloqueo total al agotar: chat e refine muestran tarjeta "Dejar mis datos" en vez del input (backend 429 de respaldo).
 4. Turnstile por acción (decisión: NO al entrar, sí donde hay costo/datos): generate (widget junto al botón, como estaba), contacto planner (widget en el form), /contacto (widget + token en createCustomer), cotizador (widget en el sheet + verify antes de calcular). Sin keys configuradas todo fluye como antes.
+
+### 2026-12-05 (7) — equipo real en TeamTimelineSection
+
+1. `components/TeamTimelineSection.tsx`: reemplazados los 6 miembros temporales por Tony ("El Gallo"), Mónica, Sofía, Dj, G y Gerson (cargo, etiquetas y 4 tareas c/u). Nuevo campo opcional `nickname` (se muestra junto al nombre); `years`/`photo` en null (iniciales + "trayectoria por confirmar") hasta tener fotos y años.
