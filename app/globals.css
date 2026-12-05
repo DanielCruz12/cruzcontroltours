@@ -391,6 +391,15 @@ body {
   outline-offset: 2px;
 }
 
+/* Input del chat del planner IA: sin outline/borde del navegador al foco;
+   el contenedor redondeado que lo rodea maneja el estilo. */
+.ai-chat-input:focus,
+.ai-chat-input:focus-visible {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
 /* En las franjas azul profundo el outline de foco pasa a blanco para
    no confundirse con el fondo. */
 .bg-sky-deep :focus-visible,

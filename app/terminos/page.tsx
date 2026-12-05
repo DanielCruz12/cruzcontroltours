@@ -50,6 +50,22 @@ const SECTIONS = [
       "Hacemos todo lo posible para que tu experiencia sea segura y agradable. Sin embargo, las actividades al aire libre conllevan riesgos propios (senderismo, surf, traslados), que el viajero asume al participar.",
     ],
   },
+  {
+    title: "Creador de viajes con IA",
+    body: [
+      "El Creador de viajes con IA te ayuda a planificar viajes en El Salvador. Las conversaciones y preferencias que ingreses se almacenan y podemos revisarlas para seguridad, prevención de abuso y mejora del servicio.",
+      "No ingreses datos sensibles en el chat: documentos de identidad, números de tarjeta, contraseñas u otros datos privados.",
+      "Conservamos estas conversaciones 12 meses y luego las eliminamos automáticamente. Puedes solicitar su eliminación escribiendo a cruzcontroltours@gmail.com.",
+      "Al usar el chat aceptas estos términos.",
+    ],
+  },
+  {
+    title: "Uso prohibido del chat",
+    body: [
+      "Queda prohibido usar el chat para fines ajenos al servicio: automatizaciones o bots, scraping, inyección de código o de consultas maliciosas, y usarlo como asistente general para temas no turísticos.",
+      "Podemos bloquear, sin previo aviso, los accesos que detectemos como abusivos o que intenten evadir los límites del servicio.",
+    ],
+  },
 ];
 
 export default function TerminosPage() {
@@ -89,7 +105,7 @@ export default function TerminosPage() {
               </div>
             ))}
             <p className="mt-12 border-t border-neutral-200 pt-6 text-sm text-neutral-400">
-              Última actualización: noviembre de 2026.{" "}
+              Última actualización: diciembre de 2026.{" "}
               <Link
                 href="/privacidad"
                 className="font-medium text-neutral-700 underline underline-offset-2 hover:text-neutral-900"

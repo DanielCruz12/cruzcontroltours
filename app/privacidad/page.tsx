@@ -41,6 +41,15 @@ const SECTIONS = [
       "Puedes pedirnos en cualquier momento que veamos, corrijamos o eliminemos tus datos personales. Escríbenos a cruzcontroltours@gmail.com o al +503 6050 3161 y atenderemos tu solicitud.",
     ],
   },
+  {
+    title: "Creador de viajes con IA",
+    body: [
+      "Si usas el Creador de viajes con IA, las conversaciones y preferencias que ingreses en el chat se almacenan y nuestro equipo puede revisarlas para seguridad, prevención de abuso y mejora del servicio.",
+      "No ingreses datos sensibles en el chat: documentos de identidad, números de tarjeta, contraseñas u otros datos privados. Si los escribes por error, contáctanos para eliminarlos.",
+      "Conservamos estas conversaciones 12 meses y luego las eliminamos automáticamente. Puedes solicitar su eliminación antes de ese plazo escribiendo a cruzcontroltours@gmail.com.",
+      "Al usar el chat aceptas estos términos.",
+    ],
+  },
 ];
 
 export default function PrivacidadPage() {
@@ -81,7 +90,7 @@ export default function PrivacidadPage() {
               </div>
             ))}
             <p className="mt-12 border-t border-neutral-200 pt-6 text-sm text-neutral-400">
-              Última actualización: noviembre de 2026.
+              Última actualización: diciembre de 2026.
             </p>
           </div>
         </section>

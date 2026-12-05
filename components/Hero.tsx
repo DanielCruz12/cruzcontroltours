@@ -11,7 +11,7 @@ import {
   SendIcon,
   SparklesIcon,
 } from "./icons";
-import { openQuote } from "@/lib/store/quoteSlice";
+import { openAiPlanner } from "@/lib/store/aiPlannerSlice";
 import { useAppDispatch } from "@/lib/store/hooks";
 
 // ── Escenas de video del hero ────────────────────────────────────────
@@ -388,6 +388,12 @@ export default function Hero() {
               <textarea
                 value={prompt}
                 onChange={(event) => setPrompt(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    dispatch(openAiPlanner(prompt));
+                  }
+                }}
                 aria-label="Describe tu viaje ideal"
                 rows={1}
                 className=" w-full resize-none rounded-[20px] bg-white/70 p-4 pb-14 text-[15px] leading-relaxed text-neutral-900 outline-none"
@@ -404,7 +410,7 @@ export default function Hero() {
               )}
               <button
                 type="button"
-                onClick={() => dispatch(openQuote("tours"))}
+                onClick={() => dispatch(openAiPlanner(prompt))}
                 className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-xl bg-neutral-900 py-2.5 pl-4 pr-3 text-sm font-medium text-white shadow transition-colors hover:bg-neutral-700"
               >
                 Crear mi viaje

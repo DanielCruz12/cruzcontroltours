@@ -7,6 +7,8 @@ import {
   QUOTE_ZONES,
   getZoneById,
 } from "@/lib/quote-catalog";
+import { useAppSelector } from "@/lib/store/hooks";
+import { selectQuotePrefill } from "@/lib/store/quoteSlice";
 import {
   buildWhatsAppUrl,
   formatLongDate,
@@ -33,13 +35,48 @@ type ToursResult = {
 
 const TODAY = todayISO();
 
+/** Busca la zona cuyo nombre o ejemplos mencionan el destino del prefill. */
+function matchZoneId(destination: string | undefined): string | null {
+  if (!destination) return null;
+  const needle = destination.trim().toLowerCase();
+  if (!needle) return null;
+  const zone = QUOTE_ZONES.find(
+    (candidate) =>
+      candidate.name.toLowerCase().includes(needle) ||
+      needle.includes(candidate.name.toLowerCase()) ||
+      candidate.examples.some(
+        (example) =>
+          example.toLowerCase().includes(needle) ||
+          needle.includes(example.toLowerCase()),
+      ),
+  );
+  return zone?.id ?? null;
+}
+
 export default function QuoteToursForm() {
-  const [zoneId, setZoneId] = useState(QUOTE_ZONES[0]?.id ?? "");
-  const [place, setPlace] = useState("");
-  const [duration, setDuration] = useState<Duration>("diaCompleto");
-  const [days, setDays] = useState(2);
-  const [date, setDate] = useState("");
-  const [people, setPeople] = useState<number>(QUOTE_CONFIG.minPeople);
+  // El sheet se desmonta al cerrarse: estos iniciales se recalculan en cada
+  // apertura, así que el prefill del planificador IA siempre entra fresco.
+  const prefill = useAppSelector(selectQuotePrefill);
+  const [zoneId, setZoneId] = useState(
+    matchZoneId(prefill?.destination) ?? QUOTE_ZONES[0]?.id ?? "",
+  );
+  const [place, setPlace] = useState(prefill?.destination ?? "");
+  const [duration, setDuration] = useState<Duration>(
+    prefill?.days && prefill.days > 1 ? "variosDias" : "diaCompleto",
+  );
+  const [days, setDays] = useState(
+    prefill?.days && prefill.days > 1
+      ? Math.min(30, Math.max(2, prefill.days))
+      : 2,
+  );
+  const [date, setDate] = useState(
+    prefill?.date && prefill.date >= TODAY ? prefill.date : "",
+  );
+  const [people, setPeople] = useState<number>(
+    prefill?.people
+      ? Math.min(60, Math.max(1, prefill.people))
+      : QUOTE_CONFIG.minPeople,
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ToursResult | null>(null);
 
@@ -138,6 +175,15 @@ export default function QuoteToursForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {prefill && (
+        <p className="rounded-2xl bg-neutral-100 px-4 py-3 text-sm leading-relaxed text-neutral-600">
+          Datos traídos de tu itinerario con IA. Revísalos y confirma tu
+          cotización.
+          {prefill.notes ? (
+            <span className="mt-1 block text-neutral-500">{prefill.notes}</span>
+          ) : null}
+        </p>
+      )}
       <QuoteField label="Zona del destino" htmlFor="quote-zona" error={errors.zone}>
         <select
           id="quote-zona"

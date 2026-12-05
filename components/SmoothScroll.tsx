@@ -39,12 +39,29 @@ export default function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Pausa por modales (AiPlannerModal): Lenis mueve el scroll por vía
+    // programática y el overflow:hidden no lo frena. Contador por si dos
+    // modales piden pausa a la vez.
+    let locks = 0;
+    const onStop = () => {
+      locks += 1;
+      lenis.stop();
+    };
+    const onStart = () => {
+      locks = Math.max(0, locks - 1);
+      if (locks === 0) lenis.start();
+    };
+    window.addEventListener("cct:lenis-stop", onStop);
+    window.addEventListener("cct:lenis-start", onStart);
+
     const refresh = () => ScrollTrigger.refresh();
     document.fonts.ready.then(refresh);
     window.addEventListener("load", refresh);
 
     return () => {
       window.removeEventListener("load", refresh);
+      window.removeEventListener("cct:lenis-stop", onStop);
+      window.removeEventListener("cct:lenis-start", onStart);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;

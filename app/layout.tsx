@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import AiPlannerModal from "@/components/AiPlannerModal";
 import CartHydrator from "@/components/CartHydrator";
 import CartToast from "@/components/CartToast";
 import CookieBanner from "@/components/CookieBanner";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <CartToast />
           <QuoteSheet />
+          <AiPlannerModal />
           <ScrollToTop />
         </Providers>
         <WhatsAppFloat />

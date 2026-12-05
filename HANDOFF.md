@@ -3,7 +3,7 @@
 Contexto acumulado del proyecto para continuar el trabajo sin volver a preguntar.
 **Actualiza este archivo al terminar cada sesión.**
 
-Última actualización: 2026-11-23
+Última actualización: 2026-12-05
 
 ## Stack
 
@@ -291,3 +291,36 @@ npm run lint    # eslint
 3. `components/TourCard.tsx`, `components/ToursSections.tsx`, `app/tours/page.tsx`: todas las cards con el mismo tamaño (altura fija del nombre, truncate en ubicación, columnas unificadas).
 4. `HANDOFF.md`: creado este archivo.
 5. Build de producción verificado sin errores de TypeScript.
+
+### 2026-12-05 — AI Travel Planner ("Crear mi viaje", frontend)
+
+1. `components/Hero.tsx`: "Crear mi viaje" abre el planificador IA (`openAiPlanner(prompt)`, Enter también envía); el cotizador sigue intacto.
+2. Nuevo `lib/store/aiPlannerSlice.ts` (registrado en `store.ts`): chat, itinerario, cupo, auth de viajeros; persiste conversación/itinerario en localStorage (`cct_ai_planner`), token en `cct_auth_token`.
+3. Nuevos `components/AiPlannerModal.tsx` (montado en `app/layout.tsx`), `AiPlannerChat.tsx`, `AiItineraryView.tsx`, `AiAuthGate.tsx` + `lib/api/ai-planner.ts` (fetch con `credentials: include` + Bearer).
+4. `lib/store/quoteSlice.ts`: `openQuote` acepta `{ service, prefill }` (string sigue valiendo); `QuoteToursForm` precarga zona/destino/fecha/personas/días + aviso "Datos traídos de tu itinerario con IA". "Solicitar cotización" cierra el planner y abre el sheet con prefill (no auto-envía).
+5. `lib/api/client.ts`: `ApiError` ahora trae `code` (p. ej. `FREE_LIMIT_REACHED`).
+6. El usuario corre build/lint/tsc (no se corrieron).
+
+### 2026-12-05 (2) — planner: logo con fondo + scroll bloqueado
+
+1. Logo CCT (`/logocruztours.png`) con `bg-neutral-900` siempre en los 4 componentes del planner (avatar, cabecera, auth, vacío, botón generar).
+2. Scroll con modal abierto: `data-lenis-prevent` en el panel + pausa de Lenis por eventos (`cct:lenis-stop`/`cct:lenis-start` con contador en `SmoothScroll.tsx`). El `overflow:hidden` solo no frena a Lenis porque mueve el scroll por vía programática.
+
+### 2026-12-05 (3) — planner: límites X de 2 + consentimiento + legal
+
+1. `lib/api/ai-planner.ts`: `sendPlannerChat` envía `consent` según `cookie-consent` del banner (`hasCookieConsent()`).
+2. `AiPlannerChat.tsx`: línea de aviso bajo el input ("Al usar este chat aceptas que guardemos y revisemos la conversación. Ver política." → /privacidad).
+3. `AiAuthGate.tsx`: título con límite dinámico del servidor (adiós "4" fijo); el badge ya era dinámico ("X de 2" llega solo).
+4. Legal: sección "Creador de viajes con IA" en `/privacidad` y `/terminos` + "Uso prohibido del chat" en términos; fechas a diciembre 2026.
+
+### 2026-12-05 (4) — blindaje planner: turnstile + tope 300
+
+1. `lib/turnstile.ts` (nuevo): widget invisible de Cloudflare, `getTurnstileToken()` (null sin `NEXT_PUBLIC_TURNSTILE_SITE_KEY` o si falla, timeout 15s).
+2. `generateItinerary` acepta token + historial -20; el thunk lo obtiene antes de llamar. `.env.example`: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+3. Chat: `maxLength={300}`; prompt del hero y reenvíos truncados a 300 (sesiones viejas con mensajes largos no rompen).
+4. Verificado: sin `dangerouslySetInnerHTML` en el planner (React escapa todo por defecto).
+
+### 2026-12-05 (5) — Turnstile visible en el chat (fix "already executing")
+
+1. Nuevo `components/TurnstileWidget.tsx`: contenedor visible junto al botón "Generar mi itinerario", render único con guard StrictMode (flag cancelled + remove en cleanup), reset antes de cada execute, ejecuciones concurrentes comparten la in-flight, timeout 15s esperando el token.
+2. `lib/turnstile.ts`: ahora solo loader + registro (`registerTurnstileExecutor`); `getTurnstileToken` delega al widget montado. El slice no cambió (token obligatorio si hay site key, si no "Verificación fallida…" sin llamar al backend).

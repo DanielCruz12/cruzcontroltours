@@ -9,11 +9,14 @@ export const API_BASE_URL =
 
 export class ApiError extends Error {
   status: number;
+  /** Código opcional del backend (p. ej. FREE_LIMIT_REACHED). */
+  code?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -56,14 +59,14 @@ export async function apiFetch<T>(
   // 204 (DELETE): sin cuerpo.
   if (res.status === 204) return undefined as T;
 
-  const payload: { data?: T; message?: string } | null = await res
-    .json()
-    .catch(() => null);
+  const payload: { data?: T; message?: string; code?: string } | null =
+    await res.json().catch(() => null);
 
   if (!res.ok) {
     throw new ApiError(
       payload?.message ?? `Error del servidor (${res.status})`,
       res.status,
+      payload?.code,
     );
   }
 
