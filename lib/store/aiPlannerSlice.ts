@@ -1,20 +1,15 @@
 // Estado del AI Travel Planner ("Crear mi viaje").
 //
 // La conversación y el itinerario se conservan en localStorage para que el
-// visitante no pierda su planificación (incluido al registrarse). El cupo
-// de uso vive en el backend: la UI solo lo muestra.
+// visitante no pierda su planificación. El cupo de uso vive en el backend:
+// la UI solo lo muestra. Sin cuentas: al agotar el cupo se pide contacto.
 
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import {
   fetchPlannerUsage,
   generateItinerary,
-  getAuthToken,
-  loginTraveler,
   refineItinerary,
-  registerTraveler,
   sendPlannerChat,
-  setAuthToken,
-  type AuthUser,
   type Collected,
   type Itinerary,
   type UsageState,
@@ -46,8 +41,8 @@ export type PlannerChatMessage = {
   content: string;
 };
 
-export type PlannerView = "chat" | "itinerary" | "auth";
-export type PlannerLoading = "idle" | "chat" | "generate" | "refine" | "auth";
+export type PlannerView = "chat" | "itinerary" | "contact";
+export type PlannerLoading = "idle" | "chat" | "generate" | "refine";
 
 export type AiPlannerState = {
   open: boolean;
@@ -62,11 +57,9 @@ export type AiPlannerState = {
   usageLoaded: boolean;
   loading: PlannerLoading;
   error: string | null;
-  user: AuthUser | null;
 };
 
 const STORAGE_KEY = "cct_ai_planner";
-const USER_KEY = "cct_auth_user";
 
 function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -99,17 +92,6 @@ function loadPersisted(): PersistedPlanner | null {
       readyForItinerary: !!parsed.readyForItinerary,
       itinerary: parsed.itinerary ?? null,
     };
-  } catch {
-    return null;
-  }
-}
-
-function loadUser(): AuthUser | null {
-  if (typeof window === "undefined") return null;
-  if (!getAuthToken()) return null;
-  try {
-    const raw = window.localStorage.getItem(USER_KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
   } catch {
     return null;
   }
@@ -159,7 +141,6 @@ function buildInitialState(): AiPlannerState {
     usageLoaded: false,
     loading: "idle",
     error: null,
-    user: loadUser(),
   };
 }
 
@@ -188,7 +169,7 @@ export const sendChatMessage = createAsyncThunk(
   "aiPlanner/sendChat",
   async (
     input: { id: string; content: string },
-    { getState, rejectWithValue },
+    { getState, dispatch, rejectWithValue },
   ) => {
     const state = (getState() as { aiPlanner: AiPlannerState }).aiPlanner;
     // El reducer `pending` ya agregó el mensaje optimista antes de que esto
@@ -202,6 +183,11 @@ export const sendChatMessage = createAsyncThunk(
     try {
       return await sendPlannerChat(history);
     } catch (error) {
+      // Cupo agotado: al formulario de contacto (sin perder la charla).
+      if (isLimitError(error)) {
+        void dispatch(loadPlannerUsage());
+        dispatch(aiPlannerSlice.actions.setPlannerView("contact"));
+      }
       return rejectWithValue(toErrorMessage(error));
     }
   },
@@ -269,34 +255,6 @@ export const refineItineraryThunk = createAsyncThunk(
   },
 );
 
-export const loginThunk = createAsyncThunk(
-  "aiPlanner/login",
-  async (
-    input: { email: string; password: string },
-    { rejectWithValue },
-  ) => {
-    try {
-      return await loginTraveler(input);
-    } catch (error) {
-      return rejectWithValue(toErrorMessage(error));
-    }
-  },
-);
-
-export const registerThunk = createAsyncThunk(
-  "aiPlanner/register",
-  async (
-    input: { name: string; email: string; password: string },
-    { rejectWithValue },
-  ) => {
-    try {
-      return await registerTraveler(input);
-    } catch (error) {
-      return rejectWithValue(toErrorMessage(error));
-    }
-  },
-);
-
 const aiPlannerSlice = createSlice({
   name: "aiPlanner",
   initialState: buildInitialState(),
@@ -335,17 +293,6 @@ const aiPlannerSlice = createSlice({
       state.view = "chat";
       state.error = null;
       clearPersistedPlanner();
-    },
-    logoutPlanner(state) {
-      setAuthToken(null);
-      try {
-        window.localStorage.removeItem(USER_KEY);
-      } catch {
-        // noop
-      }
-      state.user = null;
-      state.usage = null;
-      state.usageLoaded = false;
     },
   },
   extraReducers: (builder) => {
@@ -415,8 +362,8 @@ const aiPlannerSlice = createSlice({
           state.usage = payload.usage;
           state.usageLoaded = true;
         }
-        // Sin cupo: conservar la conversación y mostrar el registro.
-        if (payload?.limit) state.view = "auth";
+        // Sin cupo: conservar la conversación y pedir contacto.
+        if (payload?.limit) state.view = "contact";
       })
       // ── Refinamiento ──
       .addCase(refineItineraryThunk.pending, (state) => {
@@ -448,46 +395,7 @@ const aiPlannerSlice = createSlice({
           state.usage = payload.usage;
           state.usageLoaded = true;
         }
-        if (payload?.limit) state.view = "auth";
-      })
-      // ── Auth (misma sesión JWT del sistema; no pierde la conversación) ──
-      .addCase(loginThunk.pending, (state) => {
-        state.loading = "auth";
-        state.error = null;
-      })
-      .addCase(loginThunk.fulfilled, (state, action) => {
-        state.loading = "idle";
-        state.user = action.payload.user;
-        setAuthToken(action.payload.token);
-        try {
-          window.localStorage.setItem(USER_KEY, JSON.stringify(action.payload.user));
-        } catch {
-          // noop
-        }
-        state.view = state.itinerary ? "itinerary" : "chat";
-      })
-      .addCase(loginThunk.rejected, (state, action) => {
-        state.loading = "idle";
-        state.error = (action.payload as string) ?? "No se pudo iniciar sesión.";
-      })
-      .addCase(registerThunk.pending, (state) => {
-        state.loading = "auth";
-        state.error = null;
-      })
-      .addCase(registerThunk.fulfilled, (state, action) => {
-        state.loading = "idle";
-        state.user = action.payload.user;
-        setAuthToken(action.payload.token);
-        try {
-          window.localStorage.setItem(USER_KEY, JSON.stringify(action.payload.user));
-        } catch {
-          // noop
-        }
-        state.view = state.itinerary ? "itinerary" : "chat";
-      })
-      .addCase(registerThunk.rejected, (state, action) => {
-        state.loading = "idle";
-        state.error = (action.payload as string) ?? "No se pudo crear la cuenta.";
+        if (payload?.limit) state.view = "contact";
       });
   },
 });
@@ -499,7 +407,6 @@ export const {
   consumePendingPrompt,
   clearPlannerError,
   startNewTrip,
-  logoutPlanner,
 } = aiPlannerSlice.actions;
 
 export default aiPlannerSlice.reducer;

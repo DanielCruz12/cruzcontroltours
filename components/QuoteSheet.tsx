@@ -11,6 +11,7 @@ import {
 } from "@/lib/store/quoteSlice";
 import QuoteToursForm from "./QuoteToursForm";
 import QuoteTransportForm from "./QuoteTransportForm";
+import TurnstileWidget from "./TurnstileWidget";
 import { XIcon } from "./icons";
 
 const LEAVE_MS = 250;
@@ -174,7 +175,11 @@ export default function QuoteSheet() {
           })}
         </div>
 
-        <div className="mt-6" role="tabpanel" aria-label={SERVICES[activeIndex]?.label}>
+        <div className="mt-4">
+          <TurnstileWidget />
+        </div>
+
+        <div className="mt-4" role="tabpanel" aria-label={SERVICES[activeIndex]?.label}>
           <div className={service === "tours" ? "" : "hidden"}>
             <QuoteToursForm />
           </div>

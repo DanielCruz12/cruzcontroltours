@@ -14,6 +14,8 @@ import {
   createCustomer,
   resetSubmit,
 } from "@/lib/store/customersSlice";
+import { getTurnstileToken, isTurnstileConfigured } from "@/lib/turnstile";
+import TurnstileWidget from "./TurnstileWidget";
 
 // Límites iguales a los del backend (customerSchema en customer-routes.ts).
 const MAX = {
@@ -114,6 +116,7 @@ export default function ContactForm() {
   const [values, setValues] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sent, setSent] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
 
   const sending = submitStatus === "loading";
 
@@ -128,7 +131,18 @@ export default function ContactForm() {
     event.preventDefault();
     const fieldErrors = validate(values);
     setErrors(fieldErrors);
+    setVerifyError(null);
     if (Object.keys(fieldErrors).length > 0) return;
+
+    let turnstileToken: string | undefined;
+    if (isTurnstileConfigured()) {
+      const token = await getTurnstileToken();
+      if (!token) {
+        setVerifyError("Verificación fallida, inténtalo de nuevo.");
+        return;
+      }
+      turnstileToken = token;
+    }
 
     try {
       await dispatch(
@@ -139,6 +153,7 @@ export default function ContactForm() {
           fechaNacimiento: values.fechaNacimiento || undefined,
           correo: values.correo.trim(),
           mensaje: values.mensaje.trim() || undefined,
+          ...(turnstileToken ? { turnstileToken } : {}),
         }),
       ).unwrap();
       setSent(true);
@@ -356,6 +371,15 @@ export default function ContactForm() {
           {submitError}
         </p>
       )}
+      {verifyError && (
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-200">
+          {verifyError}
+        </p>
+      )}
+
+      <div className="mt-4">
+        <TurnstileWidget />
+      </div>
 
       <button
         type="submit"

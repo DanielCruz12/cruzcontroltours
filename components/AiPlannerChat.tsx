@@ -26,16 +26,23 @@ export default function AiPlannerChat() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const busy = loading === "chat" || loading === "generate";
-  const showSuggestions = messages.length <= 1;
   const remaining = usage?.authenticated
     ? (usage.fairUse?.remaining ?? 0)
     : (usage?.free.remaining ?? 0);
+  // Cupo agotado: se bloquea seguir hablando con la IA (solo ver).
+  const locked =
+    !!usage && !usage.authenticated && usage.free.remaining <= 0;
+  const showSuggestions = messages.length <= 1 && !locked;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, loading]);
 
   const send = (text: string) => {
+    if (locked) {
+      dispatch(setPlannerView("contact"));
+      return;
+    }
     const content = text.trim();
     if (!content || busy) return;
     setDraft("");
@@ -135,15 +142,15 @@ export default function AiPlannerChat() {
             ) : (
               <>
                 <p className="text-[15px] font-medium leading-relaxed">
-                  ¡Ya has utilizado tus viajes gratuitos! Crea una cuenta para
-                  generar este itinerario y seguir planificando.
+                  ¡Ya has utilizado tus viajes gratuitos! Déjanos tus datos
+                  y te contactaremos para seguir planificando.
                 </p>
                 <button
                   type="button"
-                  onClick={() => dispatch(setPlannerView("auth"))}
+                  onClick={() => dispatch(setPlannerView("contact"))}
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-neutral-900 transition-colors hover:bg-neutral-100 sm:w-auto"
                 >
-                  Crear cuenta gratis
+                  Dejar mis datos
                 </button>
               </>
             )}
@@ -152,42 +159,60 @@ export default function AiPlannerChat() {
         <div ref={bottomRef} />
       </div>
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          send(draft);
-        }}
-        className="border-t border-neutral-100 p-3 sm:p-4"
-      >
-        <div className="flex items-end gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-2 pl-4 transition-colors focus-within:border-neutral-200 focus-within:bg-white">
-          <label htmlFor="ai-planner-input" className="sr-only">
-            Describe el viaje que quieres
-          </label>
-          <textarea
-            id="ai-planner-input"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                send(draft);
-              }
-            }}
-            rows={1}
-            placeholder="Cuéntame qué tipo de aventura buscas…"
-            maxLength={300}
-            className="ai-chat-input max-h-28 w-full resize-none bg-transparent text-[15px] leading-relaxed text-neutral-900 outline-none placeholder:text-neutral-400"
-          />
-          <button
-            type="submit"
-            disabled={busy || !draft.trim()}
-            aria-label="Enviar mensaje"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-900 text-white transition-colors hover:bg-neutral-700 disabled:opacity-40"
-          >
-            <SendIcon className="size-4" />
-          </button>
+      {locked ? (
+        <div className="border-t border-neutral-100 p-3 sm:p-4">
+          <div className="rounded-2xl bg-neutral-900 p-4 text-white">
+            <p className="text-sm font-medium leading-relaxed">
+              Alcanzaste el máximo de {usage?.free.limit ?? 2} itinerarios
+              gratuitos. Déjanos tus datos y te contactaremos.
+            </p>
+            <button
+              type="button"
+              onClick={() => dispatch(setPlannerView("contact"))}
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-neutral-900 transition-colors hover:bg-neutral-100 sm:w-auto"
+            >
+              Dejar mis datos
+            </button>
+          </div>
         </div>
-      </form>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            send(draft);
+          }}
+          className="border-t border-neutral-100 p-3 sm:p-4"
+        >
+          <div className="flex items-end gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-2 pl-4 transition-colors focus-within:border-neutral-200 focus-within:bg-white">
+            <label htmlFor="ai-planner-input" className="sr-only">
+              Describe el viaje que quieres
+            </label>
+            <textarea
+              id="ai-planner-input"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  send(draft);
+                }
+              }}
+              rows={1}
+              placeholder="Cuéntame qué tipo de aventura buscas…"
+              maxLength={300}
+              className="ai-chat-input max-h-28 w-full resize-none bg-transparent text-[15px] leading-relaxed text-neutral-900 outline-none placeholder:text-neutral-400"
+            />
+            <button
+              type="submit"
+              disabled={busy || !draft.trim()}
+              aria-label="Enviar mensaje"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-neutral-900 text-white transition-colors hover:bg-neutral-700 disabled:opacity-40"
+            >
+              <SendIcon className="size-4" />
+            </button>
+          </div>
+        </form>
+      )}
       <p className="px-4 pb-3 text-center text-xs leading-relaxed text-neutral-400">
         Al usar este chat aceptas que guardemos y revisemos la conversación.{" "}
         <a

@@ -21,6 +21,8 @@ import {
   todayISO,
 } from "@/lib/quote-utils";
 import { QuoteField, QuoteResult, QuoteStepper, quoteInputClasses } from "./QuoteFields";
+import { getTurnstileToken, isTurnstileConfigured } from "@/lib/turnstile";
+import { verifyTurnstileToken } from "@/lib/api/turnstile";
 
 type TransportMode = "rental" | "private";
 
@@ -43,11 +45,13 @@ export default function QuoteTransportForm() {
   const [pickup, setPickup] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<TransportResult | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   const vehicle = getVehicleById(vehicleId);
   const deliveryZone = getZoneById(deliveryZoneId);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (mode === "rental" && !vehicle) next.vehicle = "Elige un vehículo.";
@@ -62,7 +66,22 @@ export default function QuoteTransportForm() {
     if (people < 1) next.people = "Indica cuántas personas viajan.";
     if (mode === "rental" && !deliveryZone) next.delivery = "Elige la zona de entrega.";
     setErrors(next);
+    setFormError(null);
     if (Object.keys(next).length > 0 || days == null) return;
+
+    if (isTurnstileConfigured()) {
+      setVerifying(true);
+      try {
+        const token = await getTurnstileToken();
+        const ok = token ? await verifyTurnstileToken(token) : false;
+        if (!ok) {
+          setFormError("Verificación fallida, inténtalo de nuevo.");
+          return;
+        }
+      } finally {
+        setVerifying(false);
+      }
+    }
 
     const factor =
       1 + (rangeHasWeekend(from, to) ? QUOTE_SURCHARGES.weekend : 0);
@@ -268,8 +287,19 @@ export default function QuoteTransportForm() {
         )}
       </div>
 
-      <button type="submit" className="btn-negro mt-2 w-full">
-        Cotizar {mode === "rental" ? "alquiler" : "servicio"}
+      {formError && (
+        <p role="alert" className="text-sm font-semibold text-red-700">
+          {formError}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={verifying}
+        className="btn-negro mt-2 w-full"
+      >
+        {verifying
+          ? "Verificando…"
+          : `Cotizar ${mode === "rental" ? "alquiler" : "servicio"}`}
       </button>
     </form>
   );

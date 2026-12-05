@@ -21,6 +21,7 @@ export type NewCustomerInput = {
   fechaNacimiento?: string;
   correo: string;
   mensaje?: string;
+  turnstileToken?: string;
 };
 
 export function listCustomers(): Promise<Customer[]> {

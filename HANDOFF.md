@@ -324,3 +324,10 @@ npm run lint    # eslint
 
 1. Nuevo `components/TurnstileWidget.tsx`: contenedor visible junto al botón "Generar mi itinerario", render único con guard StrictMode (flag cancelled + remove en cleanup), reset antes de cada execute, ejecuciones concurrentes comparten la in-flight, timeout 15s esperando el token.
 2. `lib/turnstile.ts`: ahora solo loader + registro (`registerTurnstileExecutor`); `getTurnstileToken` delega al widget montado. El slice no cambió (token obligatorio si hay site key, si no "Verificación fallida…" sin llamar al backend).
+
+### 2026-12-05 (6) — fuera cuentas: puerta de contacto + Turnstile por acción
+
+1. Borrado `AiAuthGate.tsx` → nuevo `AiContactGate.tsx` (nombre/correo/teléfono/mensaje + widget, éxito inline). Slice: fuera login/register/user/logout; vista `auth`→`contact`; 429 en chat desvía a contacto.
+2. API: fuera Bearer y fns de auth; nuevo `submitPlannerContact` + `lib/api/turnstile.ts` (oráculo).
+3. Bloqueo total al agotar: chat e refine muestran tarjeta "Dejar mis datos" en vez del input (backend 429 de respaldo).
+4. Turnstile por acción (decisión: NO al entrar, sí donde hay costo/datos): generate (widget junto al botón, como estaba), contacto planner (widget en el form), /contacto (widget + token en createCustomer), cotizador (widget en el sheet + verify antes de calcular). Sin keys configuradas todo fluye como antes.

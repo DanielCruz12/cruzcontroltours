@@ -1,11 +1,10 @@
 // Cliente del AI Travel Planner ("Crear mi viaje").
 //
 // Todas las llamadas llevan `credentials: "include"` para la cookie HttpOnly
-// de sesión anónima, más el Bearer JWT cuando hay sesión iniciada.
+// de sesión anónima. Sin cuentas: al agotar el cupo se pide contacto.
 
 import { apiFetch } from "./client";
 
-const AUTH_TOKEN_KEY = "cct_auth_token";
 const CONSENT_KEY = "cookie-consent";
 
 /** true solo si el visitante aceptó el banner de cookies. */
@@ -16,22 +15,6 @@ export function hasCookieConsent(): boolean {
   } catch {
     return false;
   }
-}
-
-export function getAuthToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(AUTH_TOKEN_KEY);
-}
-
-export function setAuthToken(token: string | null) {
-  if (typeof window === "undefined") return;
-  if (token) window.localStorage.setItem(AUTH_TOKEN_KEY, token);
-  else window.localStorage.removeItem(AUTH_TOKEN_KEY);
-}
-
-function authHeaders(): Record<string, string> {
-  const token = getAuthToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export type PlannerMessage = {
@@ -114,31 +97,26 @@ export type RefineResult =
   | { offTopic: false; itinerary: Itinerary; usage: UsageState }
   | { offTopic: true; reply: string };
 
-export type AuthUser = {
-  id: string;
+export type PlannerContactInput = {
   name: string;
   email: string;
-  role: string;
-  active: boolean;
-  createdAt: string;
+  phone: string;
+  message?: string;
+  turnstileToken?: string;
 };
 
-export type AuthResult = { token: string; user: AuthUser };
+export type PlannerContactResult = { saved: boolean; existing: boolean };
 
 const PLANNER_INIT = { credentials: "include" } as const;
 
 export function fetchPlannerUsage(): Promise<UsageState> {
-  return apiFetch<UsageState>("/ai/travel-planner/usage", {
-    ...PLANNER_INIT,
-    headers: authHeaders(),
-  });
+  return apiFetch<UsageState>("/ai/travel-planner/usage", PLANNER_INIT);
 }
 
 export function sendPlannerChat(messages: PlannerMessage[]): Promise<ChatResult> {
   return apiFetch<ChatResult>("/ai/travel-planner/chat", {
     ...PLANNER_INIT,
     method: "POST",
-    headers: authHeaders(),
     // Sin consentimiento el chat funciona igual pero el servidor no guarda
     // el historial de la conversación.
     body: { messages: messages.slice(-20), consent: hasCookieConsent() },
@@ -153,7 +131,6 @@ export function generateItinerary(
   return apiFetch<GenerateResult>("/ai/travel-planner/generate", {
     ...PLANNER_INIT,
     method: "POST",
-    headers: authHeaders(),
     body: {
       messages: messages.slice(-20),
       preferences,
@@ -170,28 +147,14 @@ export function refineItinerary(
   return apiFetch<RefineResult>("/ai/travel-planner/refine", {
     ...PLANNER_INIT,
     method: "POST",
-    headers: authHeaders(),
     body: { itinerary, instruction, messages: messages.slice(-10) },
   });
 }
 
-export function registerTraveler(input: {
-  name: string;
-  email: string;
-  password: string;
-}): Promise<AuthResult> {
-  return apiFetch<AuthResult>("/auth/register", {
-    ...PLANNER_INIT,
-    method: "POST",
-    body: input,
-  });
-}
-
-export function loginTraveler(input: {
-  email: string;
-  password: string;
-}): Promise<AuthResult> {
-  return apiFetch<AuthResult>("/auth/login", {
+export function submitPlannerContact(
+  input: PlannerContactInput,
+): Promise<PlannerContactResult> {
+  return apiFetch<PlannerContactResult>("/ai/travel-planner/contact", {
     ...PLANNER_INIT,
     method: "POST",
     body: input,

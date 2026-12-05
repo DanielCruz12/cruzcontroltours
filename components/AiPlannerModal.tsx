@@ -8,14 +8,13 @@ import {
   closeAiPlanner,
   consumePendingPrompt,
   loadPlannerUsage,
-  logoutPlanner,
   persistPlanner,
   selectAiPlanner,
   selectAiPlannerOpen,
   sendChatMessage,
   setPlannerView,
 } from "@/lib/store/aiPlannerSlice";
-import AiAuthGate from "./AiAuthGate";
+import AiContactGate from "./AiContactGate";
 import AiItineraryView from "./AiItineraryView";
 import AiPlannerChat from "./AiPlannerChat";
 import { XIcon } from "./icons";
@@ -26,16 +25,6 @@ function UsageBadge() {
     return (
       <span className="rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-400">
         Cargando cupo…
-      </span>
-    );
-  }
-  if (usage.authenticated && usage.fairUse) {
-    return (
-      <span
-        className="rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white"
-        title="Sesión iniciada: tu historial se conserva en tu cuenta"
-      >
-        Cuenta activa · {usage.fairUse.remaining} de {usage.fairUse.limit} hoy
       </span>
     );
   }
@@ -61,7 +50,7 @@ function UsageBadge() {
 export default function AiPlannerModal() {
   const dispatch = useAppDispatch();
   const open = useAppSelector(selectAiPlannerOpen);
-  const { view, pendingPrompt, itinerary, error, user, usageLoaded } =
+  const { view, pendingPrompt, itinerary, error, usageLoaded } =
     useAppSelector(selectAiPlanner);
   const full = useAppSelector(selectAiPlanner);
 
@@ -111,11 +100,10 @@ export default function AiPlannerModal() {
     full.itinerary,
   ]);
 
-  // Refresca el cupo al cambiar la sesión.
+  // Refresca el cupo al abrir.
   useEffect(() => {
     if (open) void dispatch(loadPlannerUsage());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, open]);
+  }, [open, dispatch]);
 
   // Escape + foco atrapado + bloqueo de scroll (como QuoteSheet).
   // Además se pausa Lenis: maneja el scroll por vía programática y el
@@ -201,21 +189,12 @@ export default function AiPlannerModal() {
             >
               {view === "itinerary" && itinerary
                 ? itinerary.destination
-                : view === "auth"
-                  ? "Continúa planeando"
+                : view === "contact"
+                  ? "Déjanos tus datos"
                   : "Planea tu aventura"}
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <UsageBadge />
-              {user && (
-                <button
-                  type="button"
-                  onClick={() => dispatch(logoutPlanner())}
-                  className="text-xs font-medium text-neutral-400 underline-offset-2 hover:text-neutral-700 hover:underline"
-                >
-                  Cerrar sesión ({user.name})
-                </button>
-              )}
             </div>
           </div>
           <button
@@ -230,7 +209,7 @@ export default function AiPlannerModal() {
         </div>
 
         {/* Pestañas */}
-        {view !== "auth" && (
+        {view !== "contact" && (
           <div
             role="tablist"
             aria-label="Vistas del planificador"
@@ -286,7 +265,7 @@ export default function AiPlannerModal() {
         {/* Contenido */}
         {view === "chat" && <AiPlannerChat />}
         {view === "itinerary" && <AiItineraryView />}
-        {view === "auth" && <AiAuthGate />}
+        {view === "contact" && <AiContactGate />}
       </div>
     </div>
   );

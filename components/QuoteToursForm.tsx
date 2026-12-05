@@ -9,6 +9,8 @@ import {
 } from "@/lib/quote-catalog";
 import { useAppSelector } from "@/lib/store/hooks";
 import { selectQuotePrefill } from "@/lib/store/quoteSlice";
+import { getTurnstileToken, isTurnstileConfigured } from "@/lib/turnstile";
+import { verifyTurnstileToken } from "@/lib/api/turnstile";
 import {
   buildWhatsAppUrl,
   formatLongDate,
@@ -79,10 +81,12 @@ export default function QuoteToursForm() {
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ToursResult | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   const zone = getZoneById(zoneId);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!zone) next.zone = "Elige una zona.";
@@ -91,7 +95,22 @@ export default function QuoteToursForm() {
     if (people < QUOTE_CONFIG.minPeople)
       next.people = `Mínimo ${QUOTE_CONFIG.minPeople} personas.`;
     setErrors(next);
+    setFormError(null);
     if (Object.keys(next).length > 0 || !zone) return;
+
+    if (isTurnstileConfigured()) {
+      setVerifying(true);
+      try {
+        const token = await getTurnstileToken();
+        const ok = token ? await verifyTurnstileToken(token) : false;
+        if (!ok) {
+          setFormError("Verificación fallida, inténtalo de nuevo.");
+          return;
+        }
+      } finally {
+        setVerifying(false);
+      }
+    }
 
     // Precio por persona según duración (null = solo por WhatsApp).
     const perPerson =
@@ -275,8 +294,17 @@ export default function QuoteToursForm() {
         </QuoteField>
       </div>
 
-      <button type="submit" className="btn-negro mt-2 w-full">
-        Cotizar tour
+      {formError && (
+        <p role="alert" className="text-sm font-semibold text-red-700">
+          {formError}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={verifying}
+        className="btn-negro mt-2 w-full"
+      >
+        {verifying ? "Verificando…" : "Cotizar tour"}
       </button>
     </form>
   );

@@ -1,7 +1,8 @@
-// Cloudflare Turnstile para POST /generate.
+// Cloudflare Turnstile para acciones verificadas (generate, contacto, cotizar).
 //
 // - El widget vive en <TurnstileWidget /> (visible, render único) y se
-//   registra aquí para que el thunk obtenga el token.
+//   registra aquí para ejecutar bajo demanda.
+// - El modo (invisible/managed) lo define el tipo de widget en el dashboard.
 // - Sin NEXT_PUBLIC_TURNSTILE_SITE_KEY no hace nada (desarrollo).
 
 export type TurnstileApi = {

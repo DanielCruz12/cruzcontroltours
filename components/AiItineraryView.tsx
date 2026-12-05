@@ -26,8 +26,12 @@ import {
 /** Presentación del itinerario generado + refinamiento conversacional. */
 export default function AiItineraryView() {
   const dispatch = useAppDispatch();
-  const { itinerary, loading, collected } = useAppSelector(selectAiPlanner);
+  const { itinerary, loading, collected, usage } =
+    useAppSelector(selectAiPlanner);
   const [draft, setDraft] = useState("");
+  // Cupo agotado: se bloquea seguir hablando con la IA (solo ver).
+  const locked =
+    !!usage && !usage.authenticated && usage.free.remaining <= 0;
 
   if (!itinerary) {
     return (
@@ -58,6 +62,10 @@ export default function AiItineraryView() {
   const people = itinerary.quotePrefill.people ?? collected.people ?? null;
 
   const sendRefine = (text: string) => {
+    if (locked) {
+      dispatch(setPlannerView("contact"));
+      return;
+    }
     const instruction = text.trim();
     if (!instruction || refining) return;
     setDraft("");
@@ -280,6 +288,23 @@ export default function AiItineraryView() {
       </div>
 
       {/* Refinamiento conversacional */}
+      {locked ? (
+        <div className="border-t border-neutral-100 p-3 sm:p-4">
+          <div className="rounded-2xl bg-neutral-900 p-4 text-white">
+            <p className="text-sm font-medium leading-relaxed">
+              Alcanzaste el máximo de {usage?.free.limit ?? 2} itinerarios
+              gratuitos. Déjanos tus datos y te contactaremos.
+            </p>
+            <button
+              type="button"
+              onClick={() => dispatch(setPlannerView("contact"))}
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-neutral-900 transition-colors hover:bg-neutral-100 sm:w-auto"
+            >
+              Dejar mis datos
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="border-t border-neutral-100 p-3 sm:p-4">
         <div className="mb-2 flex gap-2 overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden">
           {REFINE_SUGGESTIONS.map((suggestion) => (
@@ -326,6 +351,7 @@ export default function AiItineraryView() {
           </div>
         </form>
       </div>
+      )}
     </div>
   );
 }
