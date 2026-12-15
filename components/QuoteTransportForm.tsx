@@ -341,6 +341,42 @@ export default function QuoteTransportForm() {
         )}
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <QuoteField
+          label="Tu nombre"
+          htmlFor="quote-nombre"
+          error={errors.nombre}
+        >
+          <input
+            id="quote-nombre"
+            type="text"
+            value={nombre}
+            onChange={(event) => setNombre(event.target.value)}
+            placeholder="Ej.: María Pérez"
+            maxLength={200}
+            autoComplete="name"
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+        <QuoteField
+          label="Teléfono / WhatsApp"
+          htmlFor="quote-telefono"
+          error={errors.telefono}
+          hint="Te escribiremos aquí para confirmar."
+        >
+          <input
+            id="quote-telefono"
+            type="tel"
+            value={telefono}
+            onChange={(event) => setTelefono(event.target.value)}
+            placeholder="Ej.: 6050 3161"
+            maxLength={50}
+            autoComplete="tel"
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+      </div>
+
       {formError && (
         <p role="alert" className="text-sm font-semibold text-red-700">
           {formError}
@@ -348,12 +384,14 @@ export default function QuoteTransportForm() {
       )}
       <button
         type="submit"
-        disabled={verifying}
+        disabled={verifying || saving}
         className="btn-negro mt-2 w-full"
       >
         {verifying
           ? "Verificando…"
-          : `Cotizar ${mode === "rental" ? "alquiler" : "servicio"}`}
+          : saving
+            ? "Guardando…"
+            : `Cotizar ${mode === "rental" ? "alquiler" : "servicio"}`}
       </button>
     </form>
   );
