@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { SITE_CONFIG, gridColsClass } from "@/lib/site-config";
 import { openQuote } from "@/lib/store/quoteSlice";
@@ -14,6 +15,8 @@ type Capability = {
   chips: string[];
   image: string;
   imageAlt: string;
+  /** Ruta interna a la que enlaza la tarjeta (si aplica). */
+  href?: string;
 };
 
 // NOTA: contenido temporal para maquetar. Las fotos son de Unsplash y
@@ -38,6 +41,7 @@ const CAPABILITIES: Capability[] = [
     image:
       "https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop",
     imageAlt: "Vehículo en carretera al atardecer",
+    href: "/cars",
   },
   {
     number: "03",
@@ -167,7 +171,25 @@ export default function CapabilitiesSection() {
                 <p className="line-clamp-2 text-[13px] leading-relaxed text-neutral-500">
                   {capability.description}
                 </p>
+                {capability.href && (
+                  <p className="mt-2 text-[13px] font-bold text-neutral-900">
+                    Ver vehículos disponibles{" "}
+                    <span
+                      aria-hidden="true"
+                      className="inline-block motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </p>
+                )}
               </div>
+              {capability.href && (
+                <Link
+                  href={capability.href}
+                  aria-label={`Ver ${capability.title}`}
+                  className="absolute inset-0 rounded-2xl"
+                />
+              )}
             </article>
           ))}
         </div>

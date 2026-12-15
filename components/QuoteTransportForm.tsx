@@ -22,7 +22,8 @@ import {
 } from "@/lib/quote-utils";
 import { QuoteField, QuoteResult, QuoteStepper, quoteInputClasses } from "./QuoteFields";
 import { getTurnstileToken, isTurnstileConfigured } from "@/lib/turnstile";
-import { verifyTurnstileToken } from "@/lib/api/turnstile";
+import { toErrorMessage } from "@/lib/api/client";
+import { createQuote } from "@/lib/api/quotes";
 
 type TransportMode = "rental" | "private";
 
@@ -43,10 +44,13 @@ export default function QuoteTransportForm() {
   const [people, setPeople] = useState(2);
   const [deliveryZoneId, setDeliveryZoneId] = useState(QUOTE_ZONES[0]?.id ?? "");
   const [pickup, setPickup] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<TransportResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const vehicle = getVehicleById(vehicleId);
   const deliveryZone = getZoneById(deliveryZoneId);
@@ -65,16 +69,19 @@ export default function QuoteTransportForm() {
       next.to = `Mínimo ${minDays} ${minDays === 1 ? "día" : "días"}.`;
     if (people < 1) next.people = "Indica cuántas personas viajan.";
     if (mode === "rental" && !deliveryZone) next.delivery = "Elige la zona de entrega.";
+    if (!nombre.trim()) next.nombre = "Cuéntanos tu nombre.";
+    if (!telefono.trim()) next.telefono = "Déjanos tu teléfono.";
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0 || days == null) return;
 
+    // Token anti-bots: el backend lo verifica al guardar (igual que /customers).
+    let turnstileToken: string | undefined;
     if (isTurnstileConfigured()) {
       setVerifying(true);
       try {
-        const token = await getTurnstileToken();
-        const ok = token ? await verifyTurnstileToken(token) : false;
-        if (!ok) {
+        turnstileToken = (await getTurnstileToken()) ?? undefined;
+        if (!turnstileToken) {
           setFormError("Verificación fallida, inténtalo de nuevo.");
           return;
         }
@@ -86,41 +93,57 @@ export default function QuoteTransportForm() {
     const factor =
       1 + (rangeHasWeekend(from, to) ? QUOTE_SURCHARGES.weekend : 0);
     const rangeLabel = `${formatLongDate(from)} → ${formatLongDate(to)} (${days} ${days === 1 ? "día" : "días"})`;
+    const peopleLabel = `${people} ${people === 1 ? "persona" : "personas"}`;
+
+    let lines: TransportResult["lines"];
+    let total: string;
+    let detail: string;
+    let whatsappUrl: string;
+    let payload: Record<string, unknown>;
+    const totalLabel = "Total estimado";
 
     if (mode === "rental" && vehicle && deliveryZone) {
       const subtotal = vehicle.pricePerDay * days * factor;
       const fee = DELIVERY_FEES[deliveryZone.id] ?? 0;
-      const total = Math.round(subtotal + fee);
-      setResult({
-        lines: [
-          { label: "Vehículo", value: `${vehicle.name} · ${vehicle.seats}` },
-          { label: "Período", value: rangeLabel },
-          { label: "Alquiler", value: `${money(vehicle.pricePerDay)} × ${days} días` },
-          {
-            label: `Entrega (${deliveryZone.name})`,
-            value: fee === 0 ? "Gratis" : money(fee),
-          },
-          { label: "Personas", value: String(people) },
-        ],
-        totalLabel: "Total estimado",
-        total: money(total),
-        whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
-          "Hola, quiero cotizar un alquiler:",
-          `• Vehículo: ${vehicle.name} (${vehicle.seats})`,
-          `• Período: ${rangeLabel}`,
-          `• Personas: ${people}`,
-          `• Entrega: ${deliveryZone.name}${fee === 0 ? " (gratis)" : ` (${money(fee)})`}`,
-          `Total estimado: ${money(total)}`,
-        ]),
-      });
-      return;
-    }
-
-    // Servicio privado con motorista.
-    const total = Math.round(PRIVATE_SERVICE.pricePerDay * days * factor);
-    const pickupLabel = pickup.trim() ? pickup.trim() : "A convenir";
-    setResult({
-      lines: [
+      const totalValue = Math.round(subtotal + fee);
+      lines = [
+        { label: "Vehículo", value: `${vehicle.name} · ${vehicle.seats}` },
+        { label: "Período", value: rangeLabel },
+        { label: "Alquiler", value: `${money(vehicle.pricePerDay)} × ${days} días` },
+        {
+          label: `Entrega (${deliveryZone.name})`,
+          value: fee === 0 ? "Gratis" : money(fee),
+        },
+        { label: "Personas", value: String(people) },
+      ];
+      total = money(totalValue);
+      detail = `Alquiler ${vehicle.name} · ${rangeLabel} · ${peopleLabel}`;
+      whatsappUrl = buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+        "Hola, quiero cotizar un alquiler:",
+        `• Vehículo: ${vehicle.name} (${vehicle.seats})`,
+        `• Período: ${rangeLabel}`,
+        `• Personas: ${people}`,
+        `• Entrega: ${deliveryZone.name}${fee === 0 ? " (gratis)" : ` (${money(fee)})`}`,
+        `Total estimado: ${money(totalValue)}`,
+      ]);
+      payload = {
+        mode,
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        from,
+        to,
+        days,
+        people,
+        deliveryZoneId: deliveryZone.id,
+        deliveryZoneName: deliveryZone.name,
+        deliveryFee: fee,
+        total: totalValue,
+      };
+    } else {
+      // Servicio privado con motorista.
+      const totalValue = Math.round(PRIVATE_SERVICE.pricePerDay * days * factor);
+      const pickupLabel = pickup.trim() ? pickup.trim() : "A convenir";
+      lines = [
         { label: "Servicio", value: "Privado con motorista" },
         { label: "Período", value: rangeLabel },
         {
@@ -129,17 +152,48 @@ export default function QuoteTransportForm() {
         },
         { label: "Personas", value: String(people) },
         { label: "Recoger en", value: pickupLabel },
-      ],
-      totalLabel: "Total estimado",
-      total: money(total),
-      whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+      ];
+      total = money(totalValue);
+      detail = `Privado con motorista · ${rangeLabel} · ${peopleLabel}`;
+      whatsappUrl = buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
         "Hola, quiero cotizar un servicio privado con motorista:",
         `• Período: ${rangeLabel}`,
         `• Personas: ${people}`,
         `• Recoger en: ${pickupLabel}`,
-        `Total estimado: ${money(total)}`,
-      ]),
-    });
+        `Total estimado: ${money(totalValue)}`,
+      ]);
+      payload = {
+        mode,
+        from,
+        to,
+        days,
+        people,
+        pickup: pickup.trim(),
+        total: totalValue,
+      };
+    }
+
+    // Se guarda al pulsar "Cotizar": si falla, se muestra el error y no
+    // se muestra el resultado (reintentar es gratis, el cálculo es local).
+    setSaving(true);
+    try {
+      await createQuote({
+        service: "transport",
+        nombre: nombre.trim(),
+        telefono: telefono.trim(),
+        detail,
+        estimate: total,
+        payload,
+        turnstileToken,
+      });
+    } catch (error) {
+      setFormError(toErrorMessage(error));
+      return;
+    } finally {
+      setSaving(false);
+    }
+
+    setResult({ lines, totalLabel, total, whatsappUrl });
   };
 
   if (result) {

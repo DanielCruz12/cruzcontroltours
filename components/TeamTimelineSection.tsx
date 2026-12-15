@@ -246,14 +246,17 @@ const MEMBERS: Member[] = [
 
 type Step = { title: string; desc: string };
 
-// Cada tarea de la persona es un paso del timeline.
-// Solo se muestran las 2 primeras tareas de cada miembro.
+// Cada tarea de la persona es un paso del timeline (se renderizan las 4;
+// en móvil solo se ven las 2 primeras y en desktop todas).
 function buildSteps(member: Member): Step[] {
-  return member.duties.slice(0, 2).map((duty) => ({
+  return member.duties.map((duty) => ({
     title: duty.title,
     desc: duty.desc,
   }));
 }
+
+/** Pasos visibles en móvil (en desktop, sm+, se ven todos). */
+const MOBILE_STEPS = 2;
 
 // Icono distinto por paso del timeline (rotan si hay más pasos que iconos).
 const STEP_ICONS = [ShieldCheckIcon, UsersIcon, MapPinIcon, StarIcon];
@@ -655,12 +658,16 @@ export default function TeamTimelineSection() {
               <ol ref={timelineRef} className="mt-5 sm:mt-6">
                 {steps.map((step, index) => {
                   const isLast = index === steps.length - 1;
+                  // En móvil el último paso visible es el segundo.
+                  const isLastMobile = index === MOBILE_STEPS - 1;
                   const StepIcon = STEP_ICONS[index % STEP_ICONS.length];
                   return (
                     <li
                       key={step.title}
                       data-step
-                      className={`relative flex gap-3 sm:gap-4 ${isLast ? "" : "pb-6 sm:pb-8"}`}
+                      className={`relative gap-3 sm:gap-4 ${
+                        index < MOBILE_STEPS ? "flex" : "hidden sm:flex"
+                      } ${isLast ? "" : isLastMobile ? "sm:pb-8" : "pb-6 sm:pb-8"}`}
                     >
                       {/* Riel: círculo + conector */}
                       <span className="relative flex w-8 shrink-0 justify-center">
@@ -678,7 +685,9 @@ export default function TeamTimelineSection() {
                           <span
                             data-draw
                             aria-hidden="true"
-                            className="absolute left-1/2 top-8 h-[calc(100%-2rem)] w-[2px] origin-top -translate-x-1/2 bg-neutral-200"
+                            className={`absolute left-1/2 top-8 h-[calc(100%-2rem)] w-[2px] origin-top -translate-x-1/2 bg-neutral-200 ${
+                              isLastMobile ? "hidden sm:block" : ""
+                            }`}
                           />
                         )}
                       </span>

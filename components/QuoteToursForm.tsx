@@ -10,7 +10,8 @@ import {
 import { useAppSelector } from "@/lib/store/hooks";
 import { selectQuotePrefill } from "@/lib/store/quoteSlice";
 import { getTurnstileToken, isTurnstileConfigured } from "@/lib/turnstile";
-import { verifyTurnstileToken } from "@/lib/api/turnstile";
+import { toErrorMessage } from "@/lib/api/client";
+import { createQuote } from "@/lib/api/quotes";
 import {
   buildWhatsAppUrl,
   formatLongDate,
@@ -79,10 +80,13 @@ export default function QuoteToursForm() {
       ? Math.min(60, Math.max(1, prefill.people))
       : QUOTE_CONFIG.minPeople,
   );
+  const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ToursResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const zone = getZoneById(zoneId);
 
@@ -94,16 +98,19 @@ export default function QuoteToursForm() {
     else if (date < TODAY) next.date = "La fecha no puede ser pasada.";
     if (people < QUOTE_CONFIG.minPeople)
       next.people = `Mínimo ${QUOTE_CONFIG.minPeople} personas.`;
+    if (!nombre.trim()) next.nombre = "Cuéntanos tu nombre.";
+    if (!telefono.trim()) next.telefono = "Déjanos tu teléfono.";
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0 || !zone) return;
 
+    // Token anti-bots: el backend lo verifica al guardar (igual que /customers).
+    let turnstileToken: string | undefined;
     if (isTurnstileConfigured()) {
       setVerifying(true);
       try {
-        const token = await getTurnstileToken();
-        const ok = token ? await verifyTurnstileToken(token) : false;
-        if (!ok) {
+        turnstileToken = (await getTurnstileToken()) ?? undefined;
+        if (!turnstileToken) {
           setFormError("Verificación fallida, inténtalo de nuevo.");
           return;
         }
@@ -130,53 +137,97 @@ export default function QuoteToursForm() {
         : `${DURATION_LABELS[duration]} · ${dateLabel}`;
     const destination = place.trim() ? `${place.trim()} (${zone.name})` : zone.name;
 
+    let lines: ToursResult["lines"];
+    let totalLabel: string;
+    let total: string;
+    let whatsappUrl: string;
+    let payload: Record<string, unknown>;
+
     if (perPerson == null) {
       // Sin tarifa: atajo directo a WhatsApp con todo prellenado.
-      setResult({
-        lines: [
-          { label: "Destino", value: destination },
-          { label: "Duración", value: DURATION_LABELS[duration] },
-          { label: "Fecha", value: dateLabel },
-          { label: "Personas", value: String(people) },
-        ],
-        totalLabel: "Precio",
-        total: "A convenir",
-        whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
-          "Hola, quiero cotizar un tour:",
-          `• Destino: ${destination}`,
-          `• Duración: ${DURATION_LABELS[duration]}`,
-          `• Fecha: ${dateLabel}`,
-          `• Personas: ${people}`,
-        ]),
-      });
-      return;
-    }
+      lines = [
+        { label: "Destino", value: destination },
+        { label: "Duración", value: DURATION_LABELS[duration] },
+        { label: "Fecha", value: dateLabel },
+        { label: "Personas", value: String(people) },
+      ];
+      totalLabel = "Precio";
+      total = "A convenir";
+      whatsappUrl = buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+        "Hola, quiero cotizar un tour:",
+        `• Destino: ${destination}`,
+        `• Duración: ${DURATION_LABELS[duration]}`,
+        `• Fecha: ${dateLabel}`,
+        `• Personas: ${people}`,
+      ]);
+      payload = {
+        zoneId: zone.id,
+        zoneName: zone.name,
+        place: place.trim(),
+        duration,
+        days: duration === "variosDias" ? days : 1,
+        date,
+        people,
+      };
+    } else {
+      const factor =
+        1 + (rangeHasWeekend(date, date) ? QUOTE_SURCHARGES.weekend : 0);
+      const totalValue = perPerson * people * factor;
+      const margin = QUOTE_CONFIG.estimateMargin;
+      const low = Math.floor(totalValue * (1 - margin));
+      const high = Math.ceil(totalValue * (1 + margin));
+      const perPersonApprox = Math.round(totalValue / people);
 
-    const factor =
-      1 + (rangeHasWeekend(date, date) ? QUOTE_SURCHARGES.weekend : 0);
-    const total = perPerson * people * factor;
-    const margin = QUOTE_CONFIG.estimateMargin;
-    const low = Math.floor(total * (1 - margin));
-    const high = Math.ceil(total * (1 + margin));
-    const perPersonApprox = Math.round(total / people);
-
-    setResult({
-      lines: [
+      lines = [
         { label: "Destino", value: destination },
         { label: "Duración", value: durationLabel },
         { label: "Personas", value: String(people) },
         { label: "Por persona (aprox.)", value: money(perPersonApprox) },
-      ],
-      totalLabel: "Estimado total",
-      total: `Entre ${money(low)} y ${money(high)}`,
-      whatsappUrl: buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
+      ];
+      totalLabel = "Estimado total";
+      total = `Entre ${money(low)} y ${money(high)}`;
+      whatsappUrl = buildWhatsAppUrl(QUOTE_CONFIG.whatsapp, [
         "Hola, quiero cotizar un tour:",
         `• Destino: ${destination}`,
         `• Duración: ${durationLabel}`,
         `• Personas: ${people}`,
         `Estimado: entre ${money(low)} y ${money(high)} (${money(perPersonApprox)} por persona aprox.)`,
-      ]),
-    });
+      ]);
+      payload = {
+        zoneId: zone.id,
+        zoneName: zone.name,
+        place: place.trim(),
+        duration,
+        days: duration === "variosDias" ? days : 1,
+        date,
+        people,
+        low,
+        high,
+        perPerson: perPersonApprox,
+      };
+    }
+
+    // Se guarda al pulsar "Cotizar": si falla, se muestra el error y no
+    // se muestra el resultado (reintentar es gratis, el cálculo es local).
+    setSaving(true);
+    try {
+      await createQuote({
+        service: "tours",
+        nombre: nombre.trim(),
+        telefono: telefono.trim(),
+        detail: `${destination} · ${durationLabel} · ${people} ${people === 1 ? "persona" : "personas"}`,
+        estimate: total,
+        payload,
+        turnstileToken,
+      });
+    } catch (error) {
+      setFormError(toErrorMessage(error));
+      return;
+    } finally {
+      setSaving(false);
+    }
+
+    setResult({ lines, totalLabel, total, whatsappUrl });
   };
 
   if (result) {
@@ -294,6 +345,42 @@ export default function QuoteToursForm() {
         </QuoteField>
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <QuoteField
+          label="Tu nombre"
+          htmlFor="quote-nombre"
+          error={errors.nombre}
+        >
+          <input
+            id="quote-nombre"
+            type="text"
+            value={nombre}
+            onChange={(event) => setNombre(event.target.value)}
+            placeholder="Ej.: María Pérez"
+            maxLength={200}
+            autoComplete="name"
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+        <QuoteField
+          label="Teléfono / WhatsApp"
+          htmlFor="quote-telefono"
+          error={errors.telefono}
+          hint="Te escribiremos aquí para confirmar."
+        >
+          <input
+            id="quote-telefono"
+            type="tel"
+            value={telefono}
+            onChange={(event) => setTelefono(event.target.value)}
+            placeholder="Ej.: 6050 3161"
+            maxLength={50}
+            autoComplete="tel"
+            className={quoteInputClasses}
+          />
+        </QuoteField>
+      </div>
+
       {formError && (
         <p role="alert" className="text-sm font-semibold text-red-700">
           {formError}
@@ -301,10 +388,10 @@ export default function QuoteToursForm() {
       )}
       <button
         type="submit"
-        disabled={verifying}
+        disabled={verifying || saving}
         className="btn-negro mt-2 w-full"
       >
-        {verifying ? "Verificando…" : "Cotizar tour"}
+        {verifying ? "Verificando…" : saving ? "Guardando…" : "Cotizar tour"}
       </button>
     </form>
   );
