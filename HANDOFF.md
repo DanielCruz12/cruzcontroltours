@@ -3,7 +3,7 @@
 Contexto acumulado del proyecto para continuar el trabajo sin volver a preguntar.
 **Actualiza este archivo al terminar cada sesión.**
 
-Última actualización: 2026-12-05
+Última actualización: 2026-12-15
 
 ## Stack
 
@@ -335,3 +335,10 @@ npm run lint    # eslint
 ### 2026-12-05 (7) — equipo real en TeamTimelineSection
 
 1. `components/TeamTimelineSection.tsx`: reemplazados los 6 miembros temporales por Tony ("El Gallo"), Mónica, Sofía, Dj, G y Gerson (cargo, etiquetas y 4 tareas c/u). Nuevo campo opcional `nickname` (se muestra junto al nombre); `years`/`photo` en null (iniciales + "trayectoria por confirmar") hasta tener fotos y años.
+
+### 2026-12-15 — el cotizador guarda cada cotización en el backend
+
+1. Nuevo `lib/api/quotes.ts` (`Quote` + `createQuote()` contra `POST /quotes`).
+2. `QuoteToursForm` y `QuoteTransportForm`: nuevos campos nombre y teléfono (requeridos, sobre el botón); al pulsar "Cotizar" guardan (botón "Guardando…") y si falla muestran el error sin resultado. El token de Turnstile ahora viaja en el POST (el backend lo verifica, como `/customers`): ya no usan el oráculo `lib/api/turnstile.ts` (archivo huérfano, el backend lo conserva).
+3. Lo que se guarda: `detail` (resumen legible), `estimate` (total mostrado) y `payload` (detalle completo para el drawer del panel).
+4. No se corrió build ni lint (indicación del usuario). Verificación solo por lectura.
