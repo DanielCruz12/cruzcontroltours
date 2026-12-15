@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import CtaSection from "@/components/CtaSection";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import TourCard from "@/components/TourCard";
-import { getAllTours } from "@/lib/tours";
+import ToursCatalog from "@/components/ToursCatalog";
 
 export const metadata: Metadata = {
   title: "Todos los tours en El Salvador — Cruz Control Tours",
@@ -12,8 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default function ToursPage() {
-  const tours = getAllTours();
-
   return (
     <>
       <Header />
@@ -37,17 +34,7 @@ export default function ToursPage() {
         {/* Catálogo */}
         <section className="bg-surface py-12 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <p className="mb-6 text-sm font-semibold text-ink-soft">
-              <span className="font-extrabold text-primary">{tours.length}</span>{" "}
-              tours disponibles
-            </p>
-            <ul className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 sm:gap-6">
-              {tours.map((tour) => (
-                <li key={tour.id}>
-                  <TourCard tour={tour} />
-                </li>
-              ))}
-            </ul>
+            <ToursCatalog />
           </div>
         </section>
       </main>
