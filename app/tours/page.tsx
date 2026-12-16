@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import ToursCatalog from "@/components/ToursCatalog";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tours" },
   title: "Todos los tours en El Salvador — Cruz Control Tours",
   description:
     "Explora el catálogo completo de tours de Cruz Control Tours: volcanes, playas, pueblos coloniales y aventuras por todo El Salvador.",

@@ -16,9 +16,13 @@ export async function generateMetadata({
     return {
       title: `${form.title} — Cruz Control Tours`,
       description: `Cuéntanos cómo te fue: ${form.title}.`,
+      robots: { index: false, follow: false },
     };
   } catch {
-    return { title: "Reseña — Cruz Control Tours" };
+    return {
+      title: "Reseña — Cruz Control Tours",
+      robots: { index: false, follow: false },
+    };
   }
 }
 

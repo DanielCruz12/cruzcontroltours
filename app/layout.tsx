@@ -9,6 +9,7 @@ import QuoteSheet from "@/components/QuoteSheet";
 import ScrollToTop from "@/components/ScrollToTop";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import SmoothScroll from "@/components/SmoothScroll";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 // Fuente base de todo el sitio (variable: incluye todos los pesos).
@@ -21,6 +22,8 @@ const HERO_IMAGE =
   "https://images.unsplash.com/photo-1701815843414-50779f1c3b78?q=80&w=1200&auto=format&fit=crop";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`${SITE_URL}/`),
+  alternates: { canonical: "/" },
   title: "Cruz Control Tours — Los mejores tours en El Salvador",
   description:
     "Aventuras únicas, paisajes increíbles y experiencias que se quedan para siempre. Descubre los mejores tours en El Salvador con guías locales expertos.",

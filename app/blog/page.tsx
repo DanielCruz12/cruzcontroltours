@@ -7,6 +7,7 @@ import { apiPostSlug, getAllPosts } from "@/lib/blog";
 import { listPosts } from "@/lib/api/posts";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/blog" },
   title: "Blog de viajes por El Salvador — Cruz Control Tours",
   description:
     "Guías, consejos e historias para viajar por El Salvador: volcanes, playas, pueblos coloniales y todo lo que necesitas antes de tu próxima aventura.",

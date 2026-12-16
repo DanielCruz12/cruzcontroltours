@@ -68,6 +68,7 @@ export async function generateMetadata({
   return {
     title: `${title} — Cruz Control Tours`,
     description: excerpt,
+    alternates: { canonical: `/blog/${slug}` },
   };
 }
 

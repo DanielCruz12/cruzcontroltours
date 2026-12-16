@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import { MailIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contacto" },
   title: "Contacto — Cruz Control Tours",
   description:
     "Escríbenos y armamos tu itinerario por El Salvador y Centroamérica: fecha, presupuesto y estilo de viaje.",

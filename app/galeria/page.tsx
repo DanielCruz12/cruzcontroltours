@@ -5,6 +5,7 @@ import GalleryGrid from "@/components/GalleryGrid";
 import Header from "@/components/Header";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/galeria" },
   title: "Galería — Cruz Control Tours",
   description:
     "Fotos reales de nuestros tours por El Salvador: grupos, volcanes, lagos, playas y momentos inolvidables con Cruz Control Tours.",

@@ -35,7 +35,7 @@ type Member = {
 const MEMBERS: Member[] = [
   {
     id: "griselda",
-    name: "Griselda Cruz",
+    name: "Griselda Blanco Cruz",
     role: "Gerente General · Administración",
     years: null,
     chips: ["Dirección", "Administración", "Gestión"],

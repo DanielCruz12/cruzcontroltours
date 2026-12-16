@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import VehiclesCatalog from "@/components/VehiclesCatalog";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/cars" },
   title: "Alquiler de vehículos en El Salvador — Cruz Control Tours",
   description:
     "Sedanes, SUVs y vans en excelente estado, con o sin conductor, por día o por semana. Explora la flota disponible de Cruz Control Tours.",

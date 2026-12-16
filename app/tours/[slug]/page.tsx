@@ -51,6 +51,7 @@ export async function generateMetadata({
   return {
     title: `${tour.name} — Cruz Control Tours`,
     description: `${tour.name} en ${tour.location}: ${tour.duration} por $${tour.price} por persona. Reserva con guías locales.`,
+    alternates: { canonical: `/tours/${slug}` },
   };
 }
 
