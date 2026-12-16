@@ -96,9 +96,9 @@ export default function StoriesSection() {
   return (
     <section
       aria-labelledby="stories-titulo"
-      className="overflow-hidden bg-[#f7f9fb] px-4 py-16 sm:px-6 sm:py-20"
+      className="w-full max-w-full contain-paint overflow-hidden bg-[#f7f9fb] px-4 py-16 sm:px-6 sm:py-20"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto w-full min-w-0 max-w-7xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-deep">
@@ -116,7 +116,7 @@ export default function StoriesSection() {
           </div>
         </div>
 
-        <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:gap-7">
+        <div className="flex w-full min-w-0 max-w-full snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 sm:gap-7">
           {STORIES.map((story, index) => (
             <StoryCard key={story.src} {...story} index={index} />
           ))}
