@@ -15,6 +15,7 @@ import TeamSection from "@/components/TeamSection";
 import TeamTimelineSection from "@/components/TeamTimelineSection";
 import ScrollVideoSection from "@/components/ScrollVideoSection";
 import ToursLoader from "@/components/ToursLoader";
+import StoriesSection from "@/components/StoriesSection";
 
 export default function Home() {
   return (
@@ -23,6 +24,7 @@ export default function Home() {
       <main id="inicio" className="flex-1">
         <Hero />
         <AlliesSection />
+        <StoriesSection />
         {/* Carga los tours del backend una vez; las secciones leen del store */}
         <ToursLoader />
         <PopularToursSection />

@@ -335,11 +335,17 @@ export default function TeamTimelineSection() {
     const ring = ringRef.current;
     if (!button || !ring) return;
     // Mantiene visible la miniatura activa en el carrusel móvil.
-    button.scrollIntoView({
-      inline: "center",
-      block: "nearest",
-      behavior: instant || reduced ? "auto" : "smooth",
-    });
+    // Keep the page position fixed; only move the thumbnail carousel.
+    const viewport = viewportRef.current;
+    if (viewport) {
+      viewport.scrollTo({
+        left: Math.max(
+          0,
+          button.offsetLeft - (viewport.clientWidth - button.offsetWidth) / 2,
+        ),
+        behavior: instant || reduced ? "auto" : "smooth",
+      });
+    }
     if (instant || reduced) {
       gsap.set(ring, { x: button.offsetLeft, y: button.offsetTop });
     } else {

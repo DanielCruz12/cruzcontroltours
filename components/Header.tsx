@@ -20,6 +20,7 @@ const NAV_LINKS = [
   { href: "/", label: "Inicio" },
   { href: "/#tours", label: "Destinos" },
   { href: "/tours", label: "Tours" },
+  { href: "/cars", label: "Vehículos" },
   { href: "/galeria", label: "Galería" },
   { href: "/#nosotros", label: "Nosotros" },
   { href: "/contacto", label: "Contacto" },

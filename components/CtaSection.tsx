@@ -5,7 +5,7 @@ import { useReveal } from "@/lib/useReveal";
 import { CheckIcon } from "./icons";
 
 const CTA_PHOTO =
-  "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=2400&auto=format&fit=crop";
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2400&auto=format&fit=crop";
 
 // Si no hay imagen, el degradado verde-cielo queda como fondo.
 const MEADOW_FALLBACK =

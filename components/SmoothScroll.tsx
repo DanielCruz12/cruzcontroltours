@@ -30,9 +30,18 @@ export default function SmoothScroll() {
 
   // Lenis vive mientras viva el layout (una sola instancia).
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+
+    if (prefersReducedMotion()) {
+      return () => {
+        window.history.scrollRestoration = previousScrollRestoration;
+      };
+    }
 
     const lenis = new Lenis({ lerp: 0.06 });
+    lenis.scrollTo(0, { immediate: true });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
@@ -65,6 +74,7 @@ export default function SmoothScroll() {
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
+      window.history.scrollRestoration = previousScrollRestoration;
     };
   }, []);
 

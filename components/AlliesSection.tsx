@@ -32,14 +32,14 @@ function LogoList({ hidden = false }: { hidden?: boolean }) {
   return (
     <ul
       aria-hidden={hidden || undefined}
-      className={`flex items-center gap-12 pr-12 sm:gap-20 sm:pr-20 ${
+      className={`flex items-center gap-20 pr-20 sm:gap-28 sm:pr-28 lg:gap-36 lg:pr-36 ${
         hidden ? "motion-reduce:hidden" : ""
       }`}
     >
       {TRACK.map((ally, index) => (
         <li
           key={`${ally.name}-${index}`}
-          className="flex shrink-0 items-center opacity-70 transition-opacity duration-200 hover:opacity-100"
+          className="flex shrink-0 items-center opacity-70 grayscale transition-all duration-200 hover:opacity-100 hover:grayscale-0"
         >
           <Image
             src={ally.src}
