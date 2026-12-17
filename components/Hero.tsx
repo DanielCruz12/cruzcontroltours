@@ -62,9 +62,9 @@ const CHIPS = [
 const TOOL_ICONS = [SparklesIcon, ImageIcon, SearchIcon, SendIcon];
 
 const EXPERT_AVATARS = [
-  { id: 1, initial: "C", classes: "bg-neutral-900 text-white" },
-  { id: 2, initial: "C", classes: "bg-neutral-500 text-white" },
-  { id: 3, initial: "T", classes: "bg-stone-300 text-neutral-800" },
+  { id: 1, initial: "C", classes: "bg-sky-deep text-white" },
+  { id: 2, initial: "C", classes: "bg-sky text-white" },
+  { id: 3, initial: "T", classes: "bg-[#dee9f7] text-sky-deep" },
 ];
 
 function ToolCircles() {
@@ -352,7 +352,7 @@ export default function Hero() {
 
       {/* Contenido centrado */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-center px-4 pb-20 pt-18 text-center sm:px-6 ">
-        <h1 className="max-w-5xl text-[40px] font-light leading-[1.05] tracking-[-0.02em] text-white sm:text-[72px]">
+        <h1 className="max-w-4xl text-[30px] font-light leading-[1.08] tracking-[-0.02em] text-white sm:text-[54px]">
           <span className="block overflow-hidden">
             <span
               className={`block ${reveal("motion-safe:translate-y-full")}`}

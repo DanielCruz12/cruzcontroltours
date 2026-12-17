@@ -33,13 +33,13 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-hanken), "Hanken Grotesk", sans-serif;
-  --font-script: var(--font-hanken), "Hanken Grotesk", sans-serif;
-  /* Archivo y Space Mono usan la fuente del sistema hasta que se
-     agreguen sus archivos a public/font (ver .lista-titulo y .meta). */
-  --font-archivo: "Archivo", sans-serif;
-  --font-spacemono: "Space Mono", monospace;
-  --font-hanken: var(--font-hanken), "Hanken Grotesk", sans-serif;
+  /* Syncopate como fuente de todo el sitio (h1, h2, descripciones,
+     botones y etiquetas); Hanken queda de respaldo. */
+  --font-sans: var(--font-syncopate), "Syncopate", var(--font-hanken), "Hanken Grotesk", sans-serif;
+  --font-script: var(--font-syncopate), "Syncopate", var(--font-hanken), "Hanken Grotesk", sans-serif;
+  --font-archivo: var(--font-syncopate), "Syncopate", sans-serif;
+  --font-spacemono: var(--font-syncopate), "Syncopate", monospace;
+  --font-hanken: var(--font-syncopate), "Syncopate", var(--font-hanken), "Hanken Grotesk", sans-serif;
 }
 
 :root {
@@ -104,7 +104,7 @@ body {
   font-family: var(--font-sans);
 }
 
-/* ── Sistema tipográfico: Hanken Grotesk como base del sitio ── */
+/* ── Sistema tipográfico: Syncopate como base del sitio ── */
 .logo {
   font-family: var(--font-sans);
   text-transform: uppercase;

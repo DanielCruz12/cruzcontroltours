@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import AiPlannerModal from "@/components/AiPlannerModal";
 import CartHydrator from "@/components/CartHydrator";
 import CartToast from "@/components/CartToast";
@@ -12,7 +13,25 @@ import SmoothScroll from "@/components/SmoothScroll";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-// Fuente base de todo el sitio (variable: incluye todos los pesos).
+// Fuente base de todo el sitio: Syncopate (archivos locales en
+// public/fonts). Hanken queda como respaldo para glifos no cubiertos.
+const syncopate = localFont({
+  src: [
+    {
+      path: "../public/fonts/Anton,Syncopate/Syncopate/Syncopate-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/Anton,Syncopate/Syncopate/Syncopate-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-syncopate",
+  display: "swap",
+});
+
 const hanken = Hanken_Grotesk({
   variable: "--font-hanken",
   subsets: ["latin"],
@@ -58,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${hanken.variable} h-full antialiased`}
+      className={`${syncopate.variable} ${hanken.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
         <SmoothScroll />

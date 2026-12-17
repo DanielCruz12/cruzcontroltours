@@ -79,7 +79,7 @@ export default function Header() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${solid
-            ? "border-white/10 bg-charcoal/50 shadow-lg shadow-charcoal/30 backdrop-blur-xl backdrop-saturate-150"
+            ? "border-white/50 bg-[#8db5e2]/75 shadow-lg shadow-sky-deep/10 backdrop-blur-xl backdrop-saturate-150"
             : "border-transparent bg-transparent"
           }`}
       >
@@ -98,7 +98,7 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
           >
             <img
-              className="size-9 rounded-full object-cover ring-1 ring-white/40"
+              className="size-12 rounded-full object-cover ring-1 ring-white/40"
               src="/logocruztours.png"
               alt="Cruz Control Tours"
             />
@@ -113,8 +113,12 @@ export default function Header() {
                     href={link.href}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={`relative text-[13px] font-semibold transition-colors ${isActive(link.href)
-                      ? "text-white after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-white"
-                      : "text-white/70 hover:text-white"
+                      ? solid
+                        ? "text-ink after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-sky-deep"
+                        : "text-white after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-white"
+                      : solid
+                        ? "text-ink/70 hover:text-ink"
+                        : "text-white/70 hover:text-white"
                       }`}
                   >
                     {link.label}
@@ -134,7 +138,7 @@ export default function Header() {
                 aria-haspopup="listbox"
                 aria-expanded={langOpen}
                 aria-label="Cambiar idioma"
-                className="flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[13px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white sm:px-2.5"
+                className={`flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[13px] font-semibold transition-colors sm:px-2.5 ${solid ? "text-ink/80 hover:bg-sky-deep/10 hover:text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
               >
                 <FlagSV className="w-5 rounded-[3px] shadow-sm ring-1 ring-charcoal/10" />
                 <span className="hidden sm:inline">ES</span>
@@ -146,7 +150,7 @@ export default function Header() {
                 <ul
                   role="listbox"
                   aria-label="Idioma"
-                  className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-white/10 bg-charcoal/90 p-1.5 shadow-xl shadow-charcoal/30 backdrop-blur-xl"
+                  className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-white/50 bg-[#8db5e2]/95 p-1.5 shadow-xl shadow-sky-deep/15 backdrop-blur-xl"
                 >
                   <li
                     role="option"
@@ -155,14 +159,14 @@ export default function Header() {
                   >
                     <FlagSV className="w-5 rounded-[3px]" />
                     Español
-                    <CheckIcon className="ml-auto size-4 text-neutral-900" />
+                    <CheckIcon className="ml-auto size-4 text-sky-deep" />
                   </li>
                   <li
                     role="option"
                     aria-selected="false"
                     aria-disabled="true"
                     title="Disponible próximamente"
-                    className="mt-1 flex cursor-not-allowed items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-white/50"
+                    className="mt-1 flex cursor-not-allowed items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ink/40"
                   >
                     <FlagUS className="w-5 rounded-[3px] opacity-60" />
                     English
@@ -182,13 +186,13 @@ export default function Header() {
                   ? `Carrito de compras, ${cartCount} artículos`
                   : "Carrito de compras"
               }
-              className="relative grid size-9 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              className={`relative grid size-9 place-items-center rounded-full transition-colors ${solid ? "text-ink/80 hover:bg-sky-deep/10 hover:text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
             >
               <CartIcon className="size-5" />
               {cartCount > 0 && (
                 <span
                   key={cartCount}
-                  className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-white text-[11px] font-extrabold text-neutral-900 ring-1 ring-charcoal/20 motion-safe:animate-[cart-pop_400ms_ease-out]"
+                  className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-sky-deep text-[11px] font-extrabold text-white ring-1 ring-white/60 motion-safe:animate-[cart-pop_400ms_ease-out]"
                 >
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
@@ -202,7 +206,7 @@ export default function Header() {
               aria-expanded={menuOpen}
               aria-controls="menu-movil"
               aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-              className="grid size-9 place-items-center rounded-full text-white transition-colors hover:bg-white/10 lg:hidden"
+              className={`grid size-9 place-items-center rounded-full transition-colors hover:bg-white/10 lg:hidden ${solid ? "text-ink hover:bg-sky-deep/10" : "text-white hover:bg-white/10"}`}
             >
               {menuOpen ? <XIcon className="size-5" /> : <MenuIcon className="size-5" />}
             </button>
@@ -228,7 +232,7 @@ export default function Header() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú de navegación"
-          className={`fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col border-l border-white/40 bg-white/70 shadow-2xl shadow-charcoal/25 backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "translate-x-full"
+          className={`fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col border-l border-white/50 bg-[#8db5e2]/85 shadow-2xl shadow-sky-deep/15 backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "translate-x-full"
             }`}
         >
           {/* Cabecera del panel: logo y cierre */}
@@ -240,7 +244,7 @@ export default function Header() {
               className="flex shrink-0 items-center"
             >
               <img
-                className="h-9 w-auto drop-shadow-sm"
+                className="h-12 w-auto drop-shadow-sm"
                 src="/logocruztours.png"
                 alt="Cruz Control Tours"
               />
@@ -265,8 +269,8 @@ export default function Header() {
                     onClick={() => setMenuOpen(false)}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={`flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${isActive(link.href)
-                      ? "bg-neutral-900 text-white"
-                      : "text-ink hover:bg-neutral-100"
+                      ? "bg-sky-deep text-white"
+                      : "text-ink hover:bg-white/60"
                       }`}
                   >
                     {link.label}
@@ -278,7 +282,7 @@ export default function Header() {
             <Link
               href="/carrito"
               onClick={() => setMenuOpen(false)}
-              className="mt-2 flex items-center justify-between rounded-xl bg-neutral-900 px-3 py-3 text-sm font-semibold text-white"
+              className="mt-2 flex items-center justify-between rounded-xl bg-sky-deep px-3 py-3 text-sm font-semibold text-white"
             >
               Carrito{cartCount > 0 ? ` (${cartCount})` : ""}
               <CartIcon className="size-4" />
