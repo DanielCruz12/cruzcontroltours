@@ -73,11 +73,11 @@ function ToolCircles() {
       {TOOL_ICONS.map((Icon, index) => (
         <span
           key={index}
-          className={`grid size-9 place-items-center rounded-full bg-white text-neutral-800 shadow-md ring-2 ring-white sm:size-12 ${
+          className={`grid size-8 place-items-center rounded-full bg-white text-neutral-800 shadow-md ring-2 ring-white sm:size-10 ${
             index > 0 ? "-ml-2" : ""
           }`}
         >
-          <Icon className="size-4 sm:size-5" />
+          <Icon className="size-4" />
         </span>
       ))}
     </span>
@@ -90,7 +90,7 @@ function ExpertAvatars() {
       {EXPERT_AVATARS.map((avatar, index) => (
         <span
           key={avatar.id}
-          className={`grid size-9 place-items-center rounded-full text-sm font-bold shadow-md ring-2 ring-white sm:size-12 sm:text-base ${avatar.classes} ${
+          className={`grid size-8 place-items-center rounded-full text-sm font-bold shadow-md ring-2 ring-white sm:size-10 ${avatar.classes} ${
             index > 0 ? "-ml-2" : ""
           }`}
         >
@@ -300,7 +300,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative flex min-h-svh flex-col overflow-hidden bg-charcoal"
+      className="relative flex min-h-[95svh] flex-col overflow-hidden bg-charcoal lg:min-h-[118.75svh]"
       aria-label="Presentación"
     >
       {/* Capa base: imagen de respaldo (sin JS, con movimiento reducido
@@ -411,11 +411,11 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={() => dispatch(openAiPlanner(prompt))}
-                className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-xl bg-neutral-900 py-2.5 pl-4 pr-3 text-sm font-medium text-white shadow transition-colors hover:bg-neutral-700"
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 py-1.5 pl-3 pr-2.5 text-xs font-medium text-white shadow transition-colors hover:bg-neutral-700"
               >
                 Crear mi viaje
-                <span aria-hidden="true" className="h-4 w-px bg-white/25" />
-                <ArrowRightIcon className="size-4" />
+                <span aria-hidden="true" className="h-3 w-px bg-white/25" />
+                <ArrowRightIcon className="size-3.5" />
               </button>
             </div>
 

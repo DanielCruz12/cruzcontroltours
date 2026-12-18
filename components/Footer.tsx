@@ -9,7 +9,7 @@ import {
   TikTokIcon,
 } from "./icons";
 
-const DESTINATIONS = ["El Salvador", "Nicaragua", "", "Guatemala"];
+const DESTINATIONS = ["El Salvador", "Nicaragua", "Guatemala"];
 
 const INSTAGRAM_URL = "https://www.instagram.com/cruzcontroltours.sv/";
 const FACEBOOK_URL = "https://www.facebook.com/cruzcontroltours.es";
@@ -26,7 +26,7 @@ export default function Footer() {
         {/* Móvil: logo a la izquierda y destinos a la derecha en dos filas,
             sin espacios vacíos. Desktop: cuatro columnas (marca / destinos /
             servicios / contacto). */}
-        <div className="grid grid-cols-[auto_1fr] gap-x-6 lg:grid-cols-[1.2fr_0.6fr_0.9fr_1fr] lg:gap-x-10">
+        <div className="grid min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-6 lg:grid-cols-[1.2fr_0.6fr_0.9fr_1fr] lg:gap-x-10">
           {/* Logo (sin panel blanco: el logo es claro y contrasta con el
               fondo oscuro del footer) */}
           <Link
@@ -133,10 +133,10 @@ export default function Footer() {
           </div>
 
           {/* Contacto */}
-          <div className="col-span-2 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
-            {/*   <h3 className="text-[11px] font-bold uppercase tracking-wider text-sky">
+          <div className="col-span-2 min-w-0 lg:col-span-1 lg:col-start-4 lg:row-start-1 lg:row-span-2">
+            {/*   <h1 className="text-[11px] font-bold uppercase tracking-wider text-sky">
               Contacto
-            </h3> */}
+            </h1> */}
             <ul className="mt-2 pt-4 space-y-3 text-xs text-white/70 lg:mt-3 lg:space-y-4 lg:text-sm">
               <li className="flex gap-2.5">
                 <MapPinIcon className="mt-0.5 size-3.5 shrink-0 text-white/70 lg:size-4" />
@@ -161,11 +161,11 @@ export default function Footer() {
                   +503 6050 3161
                 </a>
               </li>
-              <li className="flex gap-2.5">
+              <li className="flex min-w-0 gap-2.5">
                 <MailIcon className="mt-0.5 size-3.5 shrink-0 text-white/70 lg:size-4" />
                 <a
                   href="mailto:cruzcontroltours@gmail.com"
-                  className="transition-colors hover:text-white"
+                  className="min-w-0 break-all transition-colors hover:text-white"
                 >
                   cruzcontroltours@gmail.com
                 </a>

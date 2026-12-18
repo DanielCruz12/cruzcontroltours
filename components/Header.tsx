@@ -31,16 +31,16 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const langRef = useRef<HTMLDivElement>(null);
-  const cartCount = useAppSelector(selectCartCount);
 
-  // Activa el cristal oscuro cuando la página ya no está arriba del todo
+  // Encoge el navbar (y el logo) cuando la página hace scroll.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  const langRef = useRef<HTMLDivElement>(null);
+  const cartCount = useAppSelector(selectCartCount);
 
   // Bloquea el scroll del fondo mientras el sidebar está abierto.
   useEffect(() => {
@@ -71,25 +71,13 @@ export default function Header() {
   }, []);
 
   const isActive = (href: string) => href === pathname;
-  // Transparente solo al inicio del home (sobre el video); en el resto,
-  // cristal oscuro para que el texto blanco siempre se lea.
-  const solid = scrolled || pathname !== "/";
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${solid
-            ? "border-white/50 bg-[#8db5e2]/75 shadow-lg shadow-sky-deep/10 backdrop-blur-xl backdrop-saturate-150"
-            : "border-transparent bg-transparent"
-          }`}
+        className={`fixed inset-x-0 top-0 z-50 border-b border-black/10 bg-[#3a80cf] shadow-md transition-shadow duration-300 ${scrolled ? "shadow-lg" : ""}`}
       >
-        {/* Degradado sobre el video para que el texto blanco se lea;
-            se desvanece cuando entra el cristal oscuro al hacer scroll. */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 bg-linear-to-b from-charcoal/40 via-charcoal/10 to-transparent transition-opacity duration-300 ${solid ? "opacity-0" : "opacity-100"}`}
-        />
-        <div className="relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
+        <div className={`relative mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-[height] duration-300 ease-out sm:gap-4 sm:px-6 ${scrolled ? "h-12 lg:h-14" : "h-24 lg:h-28"}`}>
           {/* Logo */}
           <Link
             href="/"
@@ -98,7 +86,7 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
           >
             <img
-              className="size-12 rounded-full object-cover ring-1 ring-white/40"
+              className={`rounded-full object-cover p-1 transition-[width,height] duration-300 ease-out ${scrolled ? "size-10 lg:size-12" : "size-24 lg:size-28"}`}
               src="/logocruztours.png"
               alt="Cruz Control Tours"
             />
@@ -113,12 +101,8 @@ export default function Header() {
                     href={link.href}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={`relative text-[13px] font-semibold transition-colors ${isActive(link.href)
-                      ? solid
-                        ? "text-ink after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-sky-deep"
-                        : "text-white after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-white"
-                      : solid
-                        ? "text-ink/70 hover:text-ink"
-                        : "text-white/70 hover:text-white"
+                      ? "text-white after:absolute after:-bottom-1.5 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-white"
+                      : "text-white/85 hover:text-white"
                       }`}
                   >
                     {link.label}
@@ -138,7 +122,7 @@ export default function Header() {
                 aria-haspopup="listbox"
                 aria-expanded={langOpen}
                 aria-label="Cambiar idioma"
-                className={`flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[13px] font-semibold transition-colors sm:px-2.5 ${solid ? "text-ink/80 hover:bg-sky-deep/10 hover:text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
+                className="flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[13px] font-semibold text-white/90 transition-colors hover:bg-white/15 hover:text-white sm:px-2.5"
               >
                 <FlagSV className="w-5 rounded-[3px] shadow-sm ring-1 ring-charcoal/10" />
                 <span className="hidden sm:inline">ES</span>
@@ -150,7 +134,7 @@ export default function Header() {
                 <ul
                   role="listbox"
                   aria-label="Idioma"
-                  className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-white/50 bg-[#8db5e2]/95 p-1.5 shadow-xl shadow-sky-deep/15 backdrop-blur-xl"
+                  className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-black/10 bg-white p-1.5 shadow-xl"
                 >
                   <li
                     role="option"
@@ -186,7 +170,7 @@ export default function Header() {
                   ? `Carrito de compras, ${cartCount} artículos`
                   : "Carrito de compras"
               }
-              className={`relative grid size-9 place-items-center rounded-full transition-colors ${solid ? "text-ink/80 hover:bg-sky-deep/10 hover:text-ink" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
+              className="relative grid size-9 place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white"
             >
               <CartIcon className="size-5" />
               {cartCount > 0 && (
@@ -206,7 +190,7 @@ export default function Header() {
               aria-expanded={menuOpen}
               aria-controls="menu-movil"
               aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-              className={`grid size-9 place-items-center rounded-full transition-colors hover:bg-white/10 lg:hidden ${solid ? "text-ink hover:bg-sky-deep/10" : "text-white hover:bg-white/10"}`}
+              className="grid size-9 place-items-center rounded-full text-white transition-colors hover:bg-white/15 lg:hidden"
             >
               {menuOpen ? <XIcon className="size-5" /> : <MenuIcon className="size-5" />}
             </button>
@@ -214,10 +198,9 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Sidebar móvil con glassmorphism. Vive FUERA del <header>: el
-          backdrop-filter del header crea un containing block y los
-          elementos `fixed` de adentro no cubrirían toda la pantalla.
-          Siempre está montado para animar la entrada y la salida. */}
+      {/* Sidebar móvil. Vive FUERA del <header> para que el panel fijo
+          cubra toda la pantalla. Siempre está montado para animar la
+          entrada y la salida. */}
       <div className="lg:hidden" inert={!menuOpen}>
         {/* Velo oscuro que se funde detrás del panel */}
         <div
@@ -232,11 +215,11 @@ export default function Header() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú de navegación"
-          className={`fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col border-l border-white/50 bg-[#8db5e2]/85 shadow-2xl shadow-sky-deep/15 backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "translate-x-full"
+          className={`fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col border-l border-white/20 bg-[#3a80cf] shadow-2xl transition-transform duration-300 ease-out ${menuOpen ? "translate-x-0" : "translate-x-full"
             }`}
         >
           {/* Cabecera del panel: logo y cierre */}
-          <div className="flex items-center justify-between border-b border-white/40 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-white/15 px-5 py-4">
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
@@ -244,7 +227,7 @@ export default function Header() {
               className="flex shrink-0 items-center"
             >
               <img
-                className="h-12 w-auto drop-shadow-sm"
+                className="h-14 w-auto drop-shadow-sm"
                 src="/logocruztours.png"
                 alt="Cruz Control Tours"
               />
@@ -253,7 +236,7 @@ export default function Header() {
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Cerrar menú"
-              className="grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-neutral-100"
+              className="grid size-9 place-items-center rounded-full text-white transition-colors hover:bg-white/15"
             >
               <XIcon className="size-5" />
             </button>
@@ -269,12 +252,12 @@ export default function Header() {
                     onClick={() => setMenuOpen(false)}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={`flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${isActive(link.href)
-                      ? "bg-sky-deep text-white"
-                      : "text-ink hover:bg-white/60"
+                      ? "bg-white text-[#3a80cf]"
+                      : "text-white/85 hover:bg-white/15 hover:text-white"
                       }`}
                   >
                     {link.label}
-                    <ChevronDownIcon className="size-4 -rotate-90 text-ink-faint" />
+                    <ChevronDownIcon className="size-4 -rotate-90 text-white/60" />
                   </Link>
                 </li>
               ))}
@@ -282,7 +265,7 @@ export default function Header() {
             <Link
               href="/carrito"
               onClick={() => setMenuOpen(false)}
-              className="mt-2 flex items-center justify-between rounded-xl bg-sky-deep px-3 py-3 text-sm font-semibold text-white"
+              className="mt-2 flex items-center justify-between rounded-xl bg-white px-3 py-3 text-sm font-semibold text-[#3a80cf]"
             >
               Carrito{cartCount > 0 ? ` (${cartCount})` : ""}
               <CartIcon className="size-4" />
@@ -290,7 +273,7 @@ export default function Header() {
           </nav>
 
           {/* Pie del panel */}
-          <p className="flex items-center gap-2 border-t border-white/40 px-5 py-4 text-xs font-semibold text-ink-faint">
+          <p className="flex items-center gap-2 border-t border-white/15 px-5 py-4 text-xs font-semibold text-white/70">
             <FlagSV className="w-4 rounded-[2px] ring-1 ring-charcoal/10" />
             Español · El Salvador
           </p>

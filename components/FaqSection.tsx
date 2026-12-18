@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { fetchFaqs } from "@/lib/store/faqsSlice";
 import { PlusIcon } from "./icons";
@@ -19,7 +19,7 @@ export default function FaqSection() {
     if (listStatus === "idle") dispatch(fetchFaqs());
   }, [dispatch, listStatus]);
 
-  const faqs = items.filter((faq) => faq.active);
+  const faqs = useMemo(() => items.filter((faq) => faq.active), [items]);
 
   // La primera pregunta sale desplegada; al interactuar, manda el usuario.
   useEffect(() => {
@@ -40,11 +40,11 @@ export default function FaqSection() {
   return (
     <section
       aria-labelledby={`${idPrefix}-titulo`}
-      className="bg-white py-20 font-hanken text-neutral-900 sm:py-28"
+      className="w-full max-w-full overflow-x-clip bg-white py-20 font-hanken text-neutral-900 sm:py-28"
     >
-      <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+      <div className="mx-auto grid w-full min-w-0 max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         {/* Columna izquierda (sticky) */}
-        <div className="self-start lg:sticky lg:top-28">
+        <div className="min-w-0 self-start lg:sticky lg:top-28">
           <p className="pill-negro">
             FAQ
           </p>
@@ -75,7 +75,7 @@ export default function FaqSection() {
         </div>
 
         {/* Columna derecha (acordeón) */}
-        <div>
+        <div className="w-full min-w-0 max-w-full">
           {listStatus === "loading" || listStatus === "idle" ? (
             <div aria-busy="true">
               <p className="sr-only">Cargando preguntas…</p>
@@ -143,9 +143,9 @@ export default function FaqSection() {
                             focusButton(faqs.length - 1);
                           }
                         }}
-                        className="flex w-full items-center justify-between gap-6 py-9 text-left"
+                        className="flex w-full min-w-0 items-center justify-between gap-4 py-7 text-left sm:gap-6 sm:py-9"
                       >
-                        <span className="text-[22px] font-normal leading-snug text-neutral-900">
+                        <span className="min-w-0 flex-1 break-words text-lg font-normal leading-snug text-neutral-900 sm:text-[22px]">
                           {faq.question}
                         </span>
                         <span
@@ -164,8 +164,8 @@ export default function FaqSection() {
                       aria-labelledby={buttonId}
                       className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                     >
-                      <div className="overflow-hidden">
-                        <p className="pb-9 pr-2 text-[17px] leading-relaxed text-neutral-500 sm:pr-16">
+                      <div className="min-w-0 overflow-hidden">
+                        <p className="break-words pb-7 pr-2 text-base leading-relaxed text-neutral-500 sm:pb-9 sm:pr-16 sm:text-[17px]">
                           {faq.answer}
                         </p>
                       </div>

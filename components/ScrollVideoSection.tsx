@@ -17,7 +17,7 @@ const POSTER_SRC =
   "https://images.unsplash.com/photo-1701815843414-50779f1c3b78?q=80&w=1600&auto=format&fit=crop";
 
 /** Marco inicial (debe coincidir con el style inline del marco). */
-const FRAME_START = { width: "60vw", height: "60svh", radius: 24 };
+const FRAME_START = { width: "60%", height: "60svh", radius: 24 };
 
 /**
  * Sección de video que se expande con el scroll (ScrollTrigger + Lenis
@@ -118,7 +118,9 @@ export default function ScrollVideoSection() {
           borderRadius: FRAME_START.radius,
         },
         {
-          width: "100vw",
+          // 100% (no 100vw): vw incluye la barra de scroll y desborda
+          // la página en móvil/desktop con scroll vertical visible.
+          width: "100%",
           height: "100svh",
           borderRadius: 0,
           duration: 0.8,
@@ -185,13 +187,13 @@ export default function ScrollVideoSection() {
     <section
       ref={sectionRef}
       aria-labelledby="video-titulo"
-      className={`relative m-0 bg-white p-0 ${reduced ? "py-20 sm:py-28" : "video-zoom-reset h-[250vh]"}`}
+      className={`relative m-0 w-full max-w-full overflow-x-clip bg-white p-0 ${reduced ? "py-20 sm:py-28" : "video-zoom-reset h-[250vh]"}`}
     >
       <div
         className={
           reduced
-            ? "relative mx-auto flex max-w-5xl justify-center px-4 sm:px-6"
-            : "sticky top-0 m-0 grid h-[100svh] w-full place-items-center overflow-hidden p-0"
+            ? "relative mx-auto flex w-full min-w-0 max-w-5xl justify-center px-4 sm:px-6"
+            : "sticky top-0 m-0 grid h-[100svh] w-full max-w-full place-items-center overflow-hidden p-0"
         }
       >
         {/* Marco del video: 60vw×60svh con radio 24px (sin aspect-ratio).
